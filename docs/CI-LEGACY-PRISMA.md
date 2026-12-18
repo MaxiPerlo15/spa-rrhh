@@ -13,6 +13,12 @@ URL is scoped to that step and reaches only the job's disposable loopback servic
 The build uses reserved `.invalid` endpoints, fake settings, and local font mocks;
 it does not start a production server or use repository secrets.
 
+A direct push to `develop` does not start this workflow. Open or update a draft
+pull request targeting `develop`, then open its **Checks** tab and select
+**Retained Prisma Verification / Verify retained Prisma**. Check that the run is
+for the current PR head. A missing or skipped check is not a pass; check the
+base branch and Actions permissions before investigating the job itself.
+
 For local verification, use a clean checkout with no environment files or inherited
 provider credentials and a **fresh disposable** PostgreSQL 16 instance bound to
 loopback. Follow the workflow commands and step-scoped settings, adapting only the
