@@ -1,151 +1,73 @@
 'use client'
-import Link from 'next/link'
+
 import { usePathname } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useRef, useState } from 'react'
 import { scrollToHashWithOffset } from '@/lib/hashScroll'
 import { markInternalHashNavigationIntent } from '@/lib/hashNavigationIntent'
+import LandingBrand from './LandingBrand'
+import styles from './Landing.module.css'
+import motion from './LandingMotion.module.css'
+
+const navLinks = [
+  { href: '/#inicio', label: 'Inicio' },
+  { href: '/#nosotros', label: 'Equipo' },
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/#proceso', label: 'Proceso' },
+  { href: '/#empresas', label: 'Empresas' },
+  { href: '/#preguntas-frecuentes', label: 'Preguntas frecuentes' },
+  { href: '/#contacto', label: 'Contacto' },
+]
 
 export default function NavBar() {
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const navLinks = [
-    { href: '/#inicio', label: 'Inicio' },
-    { href: '/#nosotros', label: 'Nosotros' },
-    { href: '/#servicios', label: 'Servicios' },
-    { href: '/#empresas', label: 'Empresas' },
-    { href: '/#contacto', label: 'Contacto' },
-  ]
-
-  const handleScrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith('/ofertas-laborales')) {
-      setMobileMenuOpen(false)
-      return
-    }
-
-    e.preventDefault()
-    const sectionId = href.split('#')[1]
-    if (!sectionId) {
-      setMobileMenuOpen(false)
-      return
-    }
-
-    const normalizedHash = `#${sectionId}`
+  const handleScrollToSection = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    // Section navigation needs the same-tab intent consumed by the landing page.
+    event.preventDefault()
+    const normalizedHash = href.slice(1)
 
     if (pathname !== '/') {
       markInternalHashNavigationIntent()
-      window.location.assign(`/${normalizedHash}`)
+      window.location.assign(href)
       setMobileMenuOpen(false)
       return
     }
 
-    const activeElement = document.activeElement
-    if (activeElement instanceof HTMLElement) {
-      activeElement.blur()
-    }
-
-    window.history.replaceState(null, '', `/${normalizedHash}`)
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    window.history.replaceState(null, '', href)
     scrollToHashWithOffset(normalizedHash, 'smooth')
     setMobileMenuOpen(false)
   }
-  
+
+  const renderLinks = () => navLinks.map(link => (
+    <a key={link.href} href={link.href} onClick={event => handleScrollToSection(event, link.href)} className={motion.navLink}>
+      {link.label}
+    </a>
+  ))
+
   return (
-    <nav className={`fixed top-0 w-full shadow-lg z-50 transition-all duration-300 ${
-      scrolled ? 'bg-primary-600 shadow-2xl' : 'bg-primary-500'
-    }`}>
-      <div className="container-custom">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center min-w-0">
-            <span className="text-lg sm:text-xl lg:text-2xl font-bold text-white tracking-tight leading-tight">
-              Meinardi&Perlo{' '}
-              <span className="text-yellow-400 animate-pulse-subtle inline-block">
-                RRHH
-              </span>
-            </span>
-          </Link>
-
-          {/* Links desktop */}
-          <div className="hidden lg:flex items-center space-x-6">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleScrollToSection(e, link.href)}
-                className="text-white hover:text-yellow-400 font-medium transition-colors duration-200 whitespace-nowrap"
-              >
-                {link.label}
-              </a>
-            ))}
-            {/* Botón CTA Ver Ofertas */}
-            <a
-              href="/ofertas-laborales"
-              className="btn-motion px-4 xl:px-6 py-2.5 bg-yellow-500 text-white font-semibold rounded-lg hover:bg-yellow-600 hover:scale-105 hover:shadow-lg whitespace-nowrap"
-            >
-              Ver Ofertas Laborales
-            </a>
-          </div>
-
-          {/* Botón hamburguesa para mobile */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg hover:bg-primary-600 transition-colors"
-            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={mobileMenuOpen}
-          >
-            <svg
-              className="w-6 h-6 text-white"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              {mobileMenuOpen ? (
-                <path d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
-        </div>
-
-        {/* Menu mobile */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden py-4 border-t border-white/20 animate-fade-in">
-            <div className="flex flex-col space-y-4">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => handleScrollToSection(e, link.href)}
-                  className="text-white hover:text-yellow-400 font-medium transition-colors duration-200 py-2"
-                >
-                  {link.label}
-                </a>
-              ))}
-              {/* Botón CTA en mobile */}
-              <a
-                href="/ofertas-laborales"
-                className="btn-motion px-6 py-3 bg-yellow-500 text-white font-semibold rounded-lg hover:bg-yellow-600 text-center"
-              >
-                Ver Ofertas Laborales
-              </a>
-            </div>
-          </div>
-        )}
+    <nav aria-label="Navegación principal" className={styles.nav} onKeyDown={event => {
+      if (event.key !== 'Escape' || !mobileMenuOpen) return
+      setMobileMenuOpen(false)
+      menuButton.current?.focus()
+    }}>
+      <div className={`${styles.wrap} ${styles.navBar}`}>
+        <LandingBrand />
+        <div className={styles.desktopNav}>{renderLinks()}</div>
+        <a href="/ofertas-laborales" onClick={() => setMobileMenuOpen(false)} className={`btn-motion ${motion.action} ${styles.button} ${styles.jobsButton}`}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Zm4 0V5q0-2 2-2h4q2 0 2 2v2M2 11q10 5 20 0M12 12v3" /></svg>
+          Todas las ofertas
+        </a>
+        <button ref={menuButton} type="button" className={styles.menuToggle} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={mobileMenuOpen} aria-controls={mobileMenuOpen ? 'mobile-navigation' : undefined}>
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d={mobileMenuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
+          </svg>
+        </button>
       </div>
+      {mobileMenuOpen && <div id="mobile-navigation" className={`${styles.mobileNav} ${motion.mobileMenu}`}>{renderLinks()}</div>}
     </nav>
   )
 }

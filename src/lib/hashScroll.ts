@@ -29,11 +29,14 @@ function scrollToHashElement(hash: string, behavior: ScrollBehavior) {
 export function scrollToHashWithOffset(hash: string, behavior: ScrollBehavior = 'smooth') {
   if (!hash.startsWith('#')) return
 
+  const reducedMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const requestedBehavior: ScrollBehavior = reducedMotion && behavior === 'smooth' ? 'auto' : behavior
   const sequenceId = ++activeScrollSequence
   const tryScroll = (attemptIndex: number) => {
     if (sequenceId !== activeScrollSequence) return
 
-    const attemptBehavior: ScrollBehavior = attemptIndex > 0 ? 'auto' : behavior
+    const attemptBehavior: ScrollBehavior = attemptIndex > 0 ? 'auto' : requestedBehavior
     const didScroll = scrollToHashElement(hash, attemptBehavior)
     if (!didScroll && attemptIndex < RETRY_DELAYS_MS.length - 1) {
       window.setTimeout(() => tryScroll(attemptIndex + 1), RETRY_DELAYS_MS[attemptIndex + 1])

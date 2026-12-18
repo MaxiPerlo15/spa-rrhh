@@ -1,35 +1,65 @@
 'use client'
+
+import { useEffect, useRef } from 'react'
 import ServiceCard from './ServiceCard'
 import { services } from '@/data/services'
-import { useScrollAnimation } from '@/hooks/useScrollAnimation'
+import { scrollToHashWithOffset } from '@/lib/hashScroll'
+import LandingServiceIllustration from './LandingServiceIllustration'
+import motion from './LandingMotion.module.css'
+import styles from './Landing.module.css'
 
 export default function Servicios() {
-  const { ref: sectionRef, isVisible } = useScrollAnimation<HTMLElement>()
-  
-  return (
-    <section ref={sectionRef} id="servicios" className={`section-padding bg-white animate-on-scroll ${isVisible ? 'is-visible' : ''}`}>
-      <div className="container-custom">
-        {/* Título y descripción */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className={`font-display text-4xl md:text-5xl font-bold text-gray-900 mb-6 animate-on-scroll ${isVisible ? 'is-visible' : ''}`}>
-            Nuestros <span className="text-primary-500 inline-block hover:scale-110 transition-transform duration-300">Servicios</span>
-          </h2>
-          <p className={`text-lg text-gray-600 leading-relaxed animate-on-scroll reveal-delay-2 max-w-3xl mx-auto text-left ${isVisible ? 'is-visible' : ''}`}>
-            Ofrecemos soluciones integrales en Recursos Humanos para impulsar el crecimiento 
-            de tu organización y el desarrollo de tu equipo.
-          </p>
-        </div>
+  const sectionRef = useRef<HTMLElement>(null)
 
-        {/* Grid de servicios */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || typeof IntersectionObserver === 'undefined') return
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const photos = section.querySelectorAll<HTMLElement>('[data-service-photo]')
+    let active = true
+    const observer = new IntersectionObserver((entries) => {
+      if (!active) return
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const photo = entry.target as HTMLElement
+        if (photo.hasAttribute('data-service-photo-revealed')) continue
+        photo.setAttribute('data-service-photo-revealed', '')
+        observer.unobserve(photo)
+      }
+    }, { threshold: 0.15 })
+
+    photos.forEach((photo) => observer.observe(photo))
+    return () => {
+      active = false
+      observer.disconnect()
+      photos.forEach((photo) => photo.removeAttribute('data-service-photo-revealed'))
+    }
+  }, [])
+
+  const goToContact = () => scrollToHashWithOffset('#contacto', 'smooth')
+
+  return (
+    <section ref={sectionRef} id="servicios" aria-labelledby="servicios-heading" className={`${styles.section} ${styles.soft}`}>
+      <div className={`${styles.wrap} ${styles.services}`}>
+        <div className={styles.servicesTitle}>
+          <p className={styles.eyebrow}>Servicios</p>
+          <h2 id="servicios-heading">Recursos humanos para tu empresa</h2>
+        </div>
+        <button type="button" className={`btn-motion ${motion.action} ${styles.button} ${styles.servicesCta}`} onClick={goToContact}>
+          Consultar por un servicio
+        </button>
+        <div className={styles.servicesGrid}>
           {services.map((service, index) => (
             <ServiceCard
               key={service.id}
               title={service.title}
               description={service.description}
               imageUrl={service.imageUrl}
-              isVisible={isVisible}
-              delayMs={220 + (index * 180)}
+              illustration={<LandingServiceIllustration serviceId={service.id} />}
+              isVisible
+              delayMs={index * 80}
+              onContact={goToContact}
             />
           ))}
         </div>

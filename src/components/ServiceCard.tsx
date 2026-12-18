@@ -1,5 +1,8 @@
 'use client'
+
 import Image from 'next/image'
+import motion from '@/components/LandingMotion.module.css'
+import styles from './Landing.module.css'
 
 interface ServiceCardProps {
   title: string
@@ -7,39 +10,58 @@ interface ServiceCardProps {
   imageUrl: string
   isVisible: boolean
   delayMs: number
+  onContact?: () => void
+  illustration?: React.ReactNode
 }
 
-export default function ServiceCard({ title, description, imageUrl, isVisible, delayMs }: ServiceCardProps) {
+export default function ServiceCard({ title, description, imageUrl, isVisible, delayMs, onContact, illustration }: ServiceCardProps) {
+  if (illustration) {
+    return (
+      <article className={styles.service}>
+        <div data-service-photo className={`${styles.serviceMedia} ${motion.servicePhoto}`}>{illustration}</div>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        {onContact && (
+          <button type="button" onClick={onContact} className={styles.serviceLink} aria-label={`Consultar por ${title}`}>
+            Consultar por este servicio
+          </button>
+        )}
+      </article>
+    )
+  }
+
   return (
-    <article 
-      className={`group card-lift bg-white rounded-2xl shadow-card overflow-hidden hover:-translate-y-1 hover:shadow-lg hover:scale-[1.02] transition-all duration-200 animate-on-scroll ${
-        isVisible ? 'is-visible' : ''
-      }`}
+    <article
+      className={`grid items-center gap-8 border-b border-gray-200 py-10 first:pt-0 last:border-b-0 last:pb-0 md:grid-cols-2 md:gap-12 ${isVisible ? 'is-visible' : ''}`}
       style={{ transitionDelay: `${delayMs}ms` }}
     >
-      {/* Imagen del servicio */}
-      <div className="relative h-56 w-full overflow-hidden bg-gray-100">
+      <div data-service-photo className={`relative aspect-[3/2] w-full overflow-hidden rounded-2xl bg-gray-100 ${motion.servicePhoto}`}>
         <Image
           src={imageUrl}
           alt={title}
           fill
-          loading="eager"
-          fetchPriority="high"
-          className="object-cover transition-transform duration-200 group-hover:scale-110"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          loading="lazy"
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="object-cover"
         />
-        {/* Overlay sutil */}
-        <div className="absolute inset-0 bg-linear-to-t from-primary-900/40 to-transparent"></div>
       </div>
-
-      {/* Contenido */}
-      <div className="p-6">
-        <h3 className="text-2xl font-bold text-gray-900 mb-3 group-hover:text-primary-600 transition-colors duration-200">
+      <div>
+        <h3 className="font-display text-2xl font-semibold leading-tight text-gray-900 sm:text-3xl">
           {title}
         </h3>
-        <p className="text-gray-600 leading-relaxed overflow-hidden [display:-webkit-box] [-webkit-line-clamp:3] [-webkit-box-orient:vertical]">
+        <p className="mt-4 text-base leading-relaxed text-gray-700 sm:text-lg">
           {description}
         </p>
+        {onContact && (
+          <button
+            type="button"
+            onClick={onContact}
+            className={`btn-motion ${motion.action} mt-6 inline-flex items-center rounded-lg border border-primary-600 px-5 py-3 text-base font-semibold text-primary-700 hover:bg-primary-50`}
+            aria-label={`Consultar por ${title}`}
+          >
+            Consultar por este servicio
+          </button>
+        )}
       </div>
     </article>
   )

@@ -79,10 +79,8 @@ export default async function RootLayout({
   const springAuthEnabled = isSpringAuthEnabled()
 
   return (
-    <html lang="es">
-      <body
-        className={`${manrope.variable} ${sora.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="es" className={`${manrope.variable} ${sora.variable} ${geistMono.variable}`}>
+      <body className="antialiased">
         <CspNonceProvider value={nonce}>
           {springAuthEnabled ? (
             <ToastProvider>
