@@ -25,10 +25,32 @@ test.describe('QA Matrix Smoke', () => {
     await page.goto('/')
 
     await expect(page.locator('nav').first()).toBeVisible()
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Conectamos')
-    await expect(page.getByRole('button', { name: /Ver Ofertas Laborales/i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /Enviar CV/i })).toBeVisible()
+    const hero = page.locator('#inicio')
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Encontrá trabajo. Formá tu equipo.')
+    await expect(hero.getByRole('button', { name: 'Soy una empresa', exact: true })).toBeVisible()
+    await expect(hero.getByRole('button', { name: 'Ver ofertas destacadas', exact: true })).toBeVisible()
+    await expect(hero.getByRole('button', { name: 'Enviar CV espontáneo', exact: true })).toBeVisible()
+    await expect.poll(() => page.locator('main > section[id]').evaluateAll(sections => sections.map(section => section.id)))
+      .toEqual(['inicio', 'vacantes', 'nosotros', 'servicios', 'proceso', 'empresas', 'preguntas-frecuentes', 'contacto'])
+    await expect(page.locator('#empresas').getByRole('img', { name: 'TBeH' })).toBeVisible()
     await expect(page.locator('footer')).toBeVisible()
+  })
+
+  test('company contact points to the contact section', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.locator('#empresas').getByRole('link', { name: 'Contáctanos', exact: true }).click()
+    await expect(page).toHaveURL('/#contacto')
+    await expect(page.locator('#contacto')).toBeInViewport()
+  })
+
+  test('modified navigation from privacy preserves the section in the same tab', async ({ page }) => {
+    await page.goto('/privacy', { waitUntil: 'networkidle' })
+    const nav = page.getByRole('navigation', { name: 'Navegación principal' })
+    const menu = nav.getByRole('button', { name: 'Abrir menú' })
+    if (await menu.isVisible()) await menu.click()
+    await nav.getByRole('link', { name: 'Contacto', exact: true }).click({ modifiers: ['ControlOrMeta'] })
+    await expect(page).toHaveURL('/#contacto')
+    await expect(page.locator('#contacto')).toBeInViewport()
   })
 
   test('jobs page filters + cards area', async ({ page }) => {
@@ -36,15 +58,29 @@ test.describe('QA Matrix Smoke', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: /Ofertas Laborales/i })).toBeVisible()
     await expect(page.getByPlaceholder(/Buscar por título/i)).toBeVisible()
-    const selectCount = await page.locator('select').count()
-    expect(selectCount).toBeGreaterThanOrEqual(2)
+    const workday = page.getByRole('button', { name: /^Jornada Todas las jornadas$/ })
+    const modality = page.getByRole('button', { name: /^Modalidad Todas las modalidades$/ })
+    await expect(workday).toBeVisible()
+    await expect(modality).toBeVisible()
+    await expect(workday).toHaveAttribute('aria-haspopup', 'listbox')
+    await expect(modality).toHaveAttribute('aria-haspopup', 'listbox')
     await expect(page.locator('section').last()).toBeVisible()
   })
 
   test('footer hash navigation from jobs to home sections', async ({ page }) => {
     await page.goto('/ofertas-laborales')
-    await expect(page.getByRole('button', { name: /^Empresas$/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Contacto$/ })).toBeVisible()
+    const footer = page.locator('footer')
+    await expect(footer.getByRole('link', { name: 'Proceso', exact: true })).toBeVisible()
+    await expect(footer.getByRole('link', { name: 'Equipo', exact: true })).toBeVisible()
+    await expect(footer.getByRole('link', { name: 'Contacto', exact: true })).toBeVisible()
+    await expect(footer.getByRole('link', { name: 'Empresas', exact: true })).toBeVisible()
+    await expect(footer.getByRole('link', { name: 'Preguntas frecuentes', exact: true })).toHaveAttribute('href', '/#preguntas-frecuentes')
+    await footer.getByRole('link', { name: 'Proceso', exact: true }).click()
+    await expect(page).toHaveURL(/\/#proceso$/)
+    const process = page.locator('#proceso')
+    await expect(process).toBeVisible()
+    await expect.poll(() => process.evaluate(section => Math.round(section.getBoundingClientRect().top))).toBeGreaterThanOrEqual(72)
+    await expect.poll(() => process.evaluate(section => Math.round(section.getBoundingClientRect().top))).toBeLessThanOrEqual(88)
   })
 
   test('landing reload normalizes hash route to root', async ({ page, browserName }) => {
