@@ -1,0 +1,84 @@
+name: Retained Prisma Verification
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - 'feat/rrhh-base-*'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify retained Prisma
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHECKPOINT_DISABLE: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: rrhh_ci
+          POSTGRES_USER: rrhh_ci
+          POSTGRES_PASSWORD: ci-local-only
+        ports:
+          - '127.0.0.1:55432:5432'
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U rrhh_ci -d rrhh_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Apply checked-in migrations to disposable PostgreSQL
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://rrhh_ci:ci-local-only@127.0.0.1:55432/rrhh_ci?schema=public
+      - name: Generate retained Prisma Client
+        run: npx prisma generate
+        env:
+          # Prisma config requires a URL even though generation does not connect.
+          DATABASE_URL: postgresql://ci:ci@db.rrhh.invalid/rrhh_ci?sslmode=require
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - name: Build Next.js with synthetic settings
+        env:
+          # Production validation rejects loopback URLs; this address is not a database target.
+          DATABASE_URL: postgresql://ci:ci@db.rrhh.invalid/rrhh_ci?sslmode=require
+          NEXTAUTH_URL: https://app.rrhh.invalid
+          NEXTAUTH_SECRET: ci-build-only-not-a-real-secret
+          UPLOADTHING_TOKEN: ci-build-only
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ci-build-only
+          TURNSTILE_SECRET_KEY: ci-build-only
+          UPSTASH_REDIS_REST_URL: https://redis.rrhh.invalid
+          UPSTASH_REDIS_REST_TOKEN: ci-build-only
+          AUDIT_CRON_SECRET: ci-build-only
+          CV_RETENTION_CRON_SECRET: ci-build-only
+          RESEND_API_KEY: ci-build-only
+          FROM_EMAIL: ci@rrhh.invalid
+        run: |
+          # Compile next/font without downloading Google Fonts CSS or font assets.
+          export NEXT_FONT_GOOGLE_MOCKED_RESPONSES="$RUNNER_TEMP/rrhh-next-font-mocks.cjs"
+          node <<'NODE'
+          const { writeFileSync } = require('node:fs');
+          const responses = {};
+          for (const [family, min] of [['Manrope', 200], ['Sora', 100], ['Geist Mono', 100]]) {
+            const url = `https://fonts.googleapis.com/css2?family=${family.replaceAll(' ', '+')}:wght@${min}..800&display=swap`;
+            const max = family === 'Geist Mono' ? 900 : 800;
+            responses[url.replace('..800', `..${max}`)] = `@font-face { font-family: '${family}'; font-style: normal; font-weight: ${min} ${max}; src: local('Arial'); }`;
+          }
+          writeFileSync(process.env.NEXT_FONT_GOOGLE_MOCKED_RESPONSES, `module.exports = ${JSON.stringify(responses)};\n`);
+          NODE
+          npm run build
