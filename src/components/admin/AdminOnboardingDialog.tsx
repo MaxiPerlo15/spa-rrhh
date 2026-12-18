@@ -70,7 +70,7 @@ export default function AdminOnboardingDialog({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="pointer-events-auto rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl">
+      <div className="admin-tour-panel pointer-events-auto p-5">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-primary-600">
           {modeLabel} ({stepIndex + 1}/{totalSteps})
         </p>
@@ -103,7 +103,7 @@ export default function AdminOnboardingDialog({
               {skipLabel}
             </button>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {onSecondaryAction && secondaryActionLabel && (
               <button
                 type="button"

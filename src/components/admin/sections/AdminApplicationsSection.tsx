@@ -120,24 +120,25 @@ export default function AdminApplicationsSection({
   ]
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <div className="ds-surface p-4 bg-yellow-50 border-yellow-200">
+      <h2 className="admin-section-title">Postulaciones</h2>
+      <div className="admin-status-summary">
+        <div className="admin-status-total bg-yellow-50">
           <div className="text-xs font-medium text-yellow-700 mb-1">Pendientes</div>
           <div className="text-xl sm:text-2xl font-bold text-yellow-800">{applicationCounts.PENDING}</div>
         </div>
-        <div className="ds-surface p-4 bg-blue-50 border-blue-200">
+        <div className="admin-status-total bg-blue-50">
           <div className="text-xs font-medium text-blue-700 mb-1">En Revisión</div>
           <div className="text-xl sm:text-2xl font-bold text-blue-800">{applicationCounts.REVIEWING}</div>
         </div>
-        <div className="ds-surface p-4 bg-purple-50 border-purple-200">
+        <div className="admin-status-total bg-purple-50">
           <div className="text-xs font-medium text-purple-700 mb-1">Entrevistados</div>
           <div className="text-xl sm:text-2xl font-bold text-purple-800">{applicationCounts.INTERVIEWED}</div>
         </div>
-        <div className="ds-surface p-4 bg-green-50 border-green-200">
+        <div className="admin-status-total bg-green-50">
           <div className="text-xs font-medium text-green-700 mb-1">Aceptados</div>
           <div className="text-xl sm:text-2xl font-bold text-green-800">{applicationCounts.ACCEPTED}</div>
         </div>
-        <div className="ds-surface p-4 bg-red-50 border-red-200">
+        <div className="admin-status-total bg-red-50">
           <div className="text-xs font-medium text-red-700 mb-1">Rechazados</div>
           <div className="text-xl sm:text-2xl font-bold text-red-800">{applicationCounts.REJECTED}</div>
         </div>
@@ -166,7 +167,7 @@ export default function AdminApplicationsSection({
               type="button"
               onClick={onExportCsv}
               disabled={isExportingCsv || filteredApplications.length === 0}
-              className="w-full rounded-xl border border-emerald-300 bg-gradient-to-r from-emerald-50 to-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-800 shadow-sm transition-all duration-200 hover:from-emerald-100 hover:to-emerald-200 hover:shadow disabled:cursor-not-allowed disabled:opacity-50"
+              className="admin-outline-action"
             >
               {isExportingCsv ? 'Exportando...' : 'Exportar CSV'}
             </button>
@@ -202,7 +203,7 @@ export default function AdminApplicationsSection({
           </div>
 
           <div className="hidden md:flex md:flex-col md:gap-4">
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50 px-4 py-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-6 items-center rounded-full border border-slate-200 bg-white px-2.5 text-xs font-semibold tracking-wide text-slate-600">
                   FILTROS
@@ -217,7 +218,7 @@ export default function AdminApplicationsSection({
                   type="button"
                   onClick={onExportCsv}
                   disabled={isExportingCsv || filteredApplications.length === 0}
-                  className="rounded-xl border border-emerald-300 bg-gradient-to-r from-emerald-50 to-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-800 shadow-sm transition-all duration-200 hover:from-emerald-100 hover:to-emerald-200 hover:shadow disabled:cursor-not-allowed disabled:opacity-50"
+                  className="admin-outline-action"
                 >
                   {isExportingCsv ? 'Exportando...' : 'Exportar CSV'}
                 </button>
@@ -252,8 +253,8 @@ export default function AdminApplicationsSection({
         </div>
       </div>
 
-      <div className="ds-surface overflow-hidden">
-        <div className="md:hidden p-4 space-y-[18px]">
+      <div className="admin-records ds-surface overflow-hidden">
+        <div className="admin-records-mobile md:hidden p-4 space-y-[18px]">
           {paginatedApplications.length > 0 && (
             <p className="text-xs text-gray-500">Desliza cada postulación hacia la izquierda para acciones rápidas.</p>
           )}
@@ -419,7 +420,9 @@ export default function AdminApplicationsSection({
             </tbody>
           </table>
         </div>
-        <Pagination currentPage={currentApplicationPage} totalItems={filteredApplications.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentApplicationPage} />
+        <div className="admin-pagination">
+          <Pagination currentPage={currentApplicationPage} totalItems={filteredApplications.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentApplicationPage} />
+        </div>
       </div>
     </>
   )

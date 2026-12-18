@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useToast } from '@/contexts/ToastContext'
 import { useAdminAuth } from '../auth-mode-provider'
+import AdminBrand from '@/components/admin/AdminBrand'
 
 export default function SignInPage() {
   const { springAuthEnabled } = useAdminAuth()
@@ -88,10 +89,11 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary-500 to-[#003875] px-4">
-      <div className="max-w-md w-full">
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <div className="text-center mb-8">
+    <main className="admin-auth">
+      <div className="admin-auth-frame">
+        <AdminBrand />
+        <div className="admin-auth-card">
+          <div className="admin-auth-intro">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Panel Administrativo</h1>
             <p className="text-gray-600">Ingresa tus credenciales para continuar</p>
           </div>
@@ -133,7 +135,7 @@ export default function SignInPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary-700 transition-colors"
+                  className="admin-password-toggle"
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {showPassword ? (
@@ -168,7 +170,7 @@ export default function SignInPage() {
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
                 {error}
               </div>
             )}
@@ -190,19 +192,17 @@ export default function SignInPage() {
             </div>
 
             <div className="text-center">
-              <Link href="/admin/forgot-password" className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
+              <Link href="/admin/forgot-password" className="admin-link">
                 ¿Olvidaste tu contraseña?
               </Link>
             </div>
           </form>
 
-          <div className="mt-6 text-center">
-            <Link href="/" className="text-sm text-gray-600 hover:text-primary-500 transition-colors">
-              ← Volver al sitio principal
-            </Link>
-          </div>
         </div>
+        <Link href="/" className="admin-auth-return admin-link">
+          ← Volver al sitio principal
+        </Link>
       </div>
-    </div>
+    </main>
   )
 }

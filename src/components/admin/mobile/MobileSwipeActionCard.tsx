@@ -93,7 +93,7 @@ export default function MobileSwipeActionCard({ children, actions }: MobileSwipe
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div className="admin-record-card relative overflow-hidden border bg-white">
       <div className="absolute inset-y-0 right-0 flex">
         {actions.map((action) => (
           <button

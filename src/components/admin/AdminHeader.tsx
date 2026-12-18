@@ -6,6 +6,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import AdminBrand from './AdminBrand'
 
 interface HeaderNotification {
   id: string
@@ -264,7 +265,7 @@ export default function AdminHeader({
             }
           : undefined
       }
-      className={`z-[90] overflow-hidden animate-fade-in ${
+      className={`admin-notifications z-[90] animate-fade-in ${
         mobile
           ? 'fixed left-2 right-2 max-h-[65vh] rounded-3xl border border-white/60 bg-white/95 shadow-[0_24px_60px_-18px_rgba(15,23,42,0.45)] backdrop-blur-xl'
           : 'absolute right-0 mt-2 w-[390px] max-w-[95vw] origin-top-right rounded-2xl border border-gray-200 bg-white shadow-2xl'
@@ -306,7 +307,7 @@ export default function AdminHeader({
         </div>
       </div>
 
-      <div className="max-h-[48vh] overflow-y-auto">
+      <div className="admin-notifications-list">
         {visibleNotifications.length === 0 ? (
           <div className="px-4 py-8 text-center">
             <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-400">i</div>
@@ -361,7 +362,7 @@ export default function AdminHeader({
       </div>
 
       {(unreadCount > 0 || readCount > 0) && (
-        <div className="border-t border-gray-100 px-4 py-2.5 flex items-center gap-2">
+        <div className="border-t border-gray-100 px-4 py-2.5 flex flex-wrap items-center gap-2">
           {unreadCount > 0 && (
             <button
               onClick={onMarkAllNotificationsAsRead}
@@ -424,7 +425,7 @@ export default function AdminHeader({
   )
 
   return (
-    <header className="fixed inset-x-0 top-0 bg-primary-600/98 shadow-sm z-40 backdrop-blur-sm pt-[env(safe-area-inset-top)] md:sticky md:top-0 md:pt-0">
+    <header className="admin-header fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] md:sticky md:pt-0">
       {isMobileOverlayOpen && (
         <button
           type="button"
@@ -434,74 +435,77 @@ export default function AdminHeader({
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 md:py-4">
-        <div className="hidden md:flex items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-white">Panel Administrativo</h1>
-            <p className="text-sm text-gray-300 mt-1">Meinardi&Perlo RRHH</p>
+      <div className="admin-wrap">
+        <div className="admin-header-bar hidden md:flex items-center justify-between gap-4">
+          <div className="flex flex-col items-start gap-0.5 py-1">
+            <AdminBrand />
+            <h1 className="admin-muted text-[11px] font-semibold">Panel Administrativo</h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 lg:gap-3">
             {userEmail && (
               <div className="text-right min-w-0">
-                <p className="text-sm font-medium text-white truncate max-w-[280px]">{userEmail}</p>
-                <p className="text-xs text-gray-300">Administrador</p>
+                <p className="text-sm font-semibold truncate max-w-[280px]">{userEmail}</p>
+                <p className="admin-muted text-xs">Administrador</p>
               </div>
             )}
 
             <div className="relative" ref={desktopNotificationsMenuRef}>
-              <button onClick={openNotifications} className="relative h-11 w-11 bg-white/10 text-white rounded-lg hover:bg-white/20 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600" aria-label="Notificaciones del panel">
+              <button onClick={openNotifications} className="admin-header-action relative" aria-label="Notificaciones del panel">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5" />
                   <path d="M9 17a3 3 0 0 0 6 0" />
                 </svg>
                 {unreadNotifications > 0 && (
-                  <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-400 text-primary-900">{unreadNotifications}</span>
+                  <span className="admin-notification-count">{unreadNotifications}</span>
                 )}
               </button>
               {isNotificationsMenuOpen && !isMobileViewport && renderNotificationsPanel(false)}
             </div>
 
             <div className="relative" ref={helpMenuRef}>
-              <button onClick={() => { setIsHelpMenuOpen((prev) => !prev); setIsNotificationsMenuOpen(false) }} className="h-11 w-11 bg-white/10 text-white rounded-lg hover:bg-white/20 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600" aria-label="Ayuda del panel">
+              <button onClick={() => { setIsHelpMenuOpen((prev) => !prev); setIsNotificationsMenuOpen(false) }} className="admin-header-action" aria-label="Ayuda del panel">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2-3 4" />
                   <circle cx="12" cy="17" r="1" />
                   <circle cx="12" cy="12" r="10" />
                 </svg>
+                <span className="hidden lg:inline">Ayuda</span>
               </button>
               {isHelpMenuOpen && !isMobileViewport && renderHelpPanel(false)}
             </div>
 
-            <button onClick={onOpenSettings} className="h-11 w-11 bg-white/10 text-white rounded-lg hover:bg-white/20 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600" aria-label="Configuración del panel">
+            <button onClick={onOpenSettings} className="admin-header-action" aria-label="Configuración del panel">
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6 1.65 1.65 0 0 0-.33 1V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-.33-1 1.65 1.65 0 0 0-1-.6 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-.6-1 1.65 1.65 0 0 0-1-.33H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1-.33 1.65 1.65 0 0 0 .6-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6c.4-.2.7-.6.6-1V3a2 2 0 1 1 4 0v.1c0 .4.2.8.6 1 .3.2.7.2 1 0a1.65 1.65 0 0 0 1-.6l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06c-.3.3-.4.8-.3 1.2.1.4.4.7.8.9.4.1.8.2 1.2.1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1 .33 1.65 1.65 0 0 0-.5 1z" />
               </svg>
             </button>
 
-            <button onClick={onSignOut} className="h-11 w-11 bg-red-600 text-white rounded-lg hover:bg-red-700 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600" aria-label="Cerrar sesión del panel">
-              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+            <button onClick={onSignOut} className="admin-header-action" aria-label="Cerrar sesión del panel">
+              <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" />
                 <path d="M10 17l5-5-5-5" />
                 <path d="M15 12H3" />
               </svg>
+              <span className="hidden lg:inline">Cerrar sesión</span>
             </button>
           </div>
         </div>
 
-        <div ref={mobileHeaderBarRef} className="md:hidden flex items-center justify-between gap-2 h-11">
+        <div ref={mobileHeaderBarRef} className="admin-header-bar admin-header-mobile md:hidden flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             {activeTab === 'settings' && (
-              <button type="button" onClick={onBackFromSettings} className="h-11 w-11 bg-white/10 text-white rounded-lg hover:bg-white/20 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600" aria-label="Volver a la vista anterior">
+              <button type="button" onClick={onBackFromSettings} className="admin-header-action" aria-label="Volver a la vista anterior">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
               </button>
             )}
+            <AdminBrand />
             <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-white leading-tight truncate">Panel Admin</p>
-              <p className="text-[11px] text-blue-100/90 leading-none truncate">
+              <h1 className="text-[15px] font-bold leading-tight truncate">Panel Administrativo</h1>
+              <p className="admin-muted text-[11px] leading-none truncate">
                 {activeTab === 'vacancies' && 'Vacantes'}
                 {activeTab === 'applications' && 'Postulaciones'}
                 {activeTab === 'candidates' && 'Candidatos'}
@@ -513,13 +517,13 @@ export default function AdminHeader({
 
           <div className="flex items-center gap-2">
             <div className="relative" ref={mobileNotificationsMenuRef}>
-              <button onClick={openNotifications} className="relative h-11 w-11 bg-white/10 text-white rounded-lg hover:bg-white/20 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600" aria-label="Notificaciones del panel">
+              <button onClick={openNotifications} className="admin-header-action relative" aria-label="Notificaciones del panel">
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5" />
                   <path d="M9 17a3 3 0 0 0 6 0" />
                 </svg>
                 {unreadNotifications > 0 && (
-                  <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-yellow-400 text-primary-900">{unreadNotifications}</span>
+                  <span className="admin-notification-count">{unreadNotifications}</span>
                 )}
               </button>
               {isNotificationsMenuOpen && isMobileViewport && renderNotificationsPanel(true)}
@@ -530,7 +534,7 @@ export default function AdminHeader({
                   setIsHelpMenuOpen((prev) => !prev)
                   setIsNotificationsMenuOpen(false)
                 }}
-                className="h-11 w-11 bg-white/10 text-white rounded-lg hover:bg-white/20 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600"
+                className="admin-header-action"
                 aria-label="Ayuda del panel"
                 aria-expanded={isHelpMenuOpen}
                 aria-controls={mobileHelpMenuId}
@@ -545,7 +549,7 @@ export default function AdminHeader({
             </div>
             <button
               onClick={onSignOut}
-              className="h-11 w-11 bg-red-600 text-white rounded-lg hover:bg-red-700 active:scale-95 transition-all inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/95 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-600"
+              className="admin-header-action"
               aria-label="Cerrar sesión del panel"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>

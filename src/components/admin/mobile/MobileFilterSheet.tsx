@@ -76,7 +76,7 @@ export default function MobileFilterSheet({
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
-        className="inline-flex min-h-11 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 py-2 text-left text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="admin-filter-trigger inline-flex min-h-11 w-full items-center justify-between gap-2 border bg-white px-4 py-2 text-left disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span className="truncate text-base font-medium">{selectedOption?.label ?? placeholder}</span>
         <span aria-hidden="true" className="text-lg text-gray-600">
@@ -98,7 +98,7 @@ export default function MobileFilterSheet({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="absolute bottom-0 left-0 right-0 rounded-t-3xl border border-gray-200 bg-white shadow-2xl"
+                className="admin-filter-sheet absolute bottom-0 left-0 right-0 border bg-white shadow-2xl"
               >
                 <div className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-gray-300" />
                 <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-100">

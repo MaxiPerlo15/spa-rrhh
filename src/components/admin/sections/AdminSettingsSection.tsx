@@ -106,7 +106,8 @@ export default function AdminSettingsSection({
   }
 
   return (
-    <div className="space-y-6">
+    <section className="admin-settings space-y-6">
+      <h2 className="admin-section-title">Ajustes</h2>
       <div className="ds-surface overflow-hidden">
         <div className="px-4 sm:px-6 py-4 border-b border-gray-100">
           <h2 className="font-display text-lg font-semibold text-gray-900">Configuración de cuenta</h2>
@@ -345,6 +346,6 @@ export default function AdminSettingsSection({
           </div>
         </div>
       </details>
-    </div>
+    </section>
   )
 }

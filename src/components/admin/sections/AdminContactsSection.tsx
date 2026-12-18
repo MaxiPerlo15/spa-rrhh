@@ -89,16 +89,17 @@ export default function AdminContactsSection({
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="ds-surface p-4 bg-yellow-50 border-yellow-200">
+      <h2 className="admin-section-title">Contactos</h2>
+      <div className="admin-status-summary">
+        <div className="admin-status-total bg-yellow-50">
           <div className="text-xs font-medium text-yellow-700 mb-1">Pendientes</div>
           <div className="text-xl sm:text-2xl font-bold text-yellow-800">{contactCounts.PENDING}</div>
         </div>
-        <div className="ds-surface p-4 bg-green-50 border-green-200">
+        <div className="admin-status-total bg-green-50">
           <div className="text-xs font-medium text-green-700 mb-1">Respondidos</div>
           <div className="text-xl sm:text-2xl font-bold text-green-800">{contactCounts.RESPONDED}</div>
         </div>
-        <div className="ds-surface p-4 bg-gray-50 border-gray-200">
+        <div className="admin-status-total bg-gray-100">
           <div className="text-xs font-medium text-gray-700 mb-1">Archivados</div>
           <div className="text-xl sm:text-2xl font-bold text-gray-800">{contactCounts.ARCHIVED}</div>
         </div>
@@ -147,7 +148,7 @@ export default function AdminContactsSection({
             <span className="text-sm text-gray-600 text-center">{filteredContacts.length} contactos</span>
           </div>
 
-          <div className="hidden md:flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
+          <div className="hidden md:flex flex-wrap items-center gap-3">
             <label htmlFor="admin-contacts-filter-status" className="text-sm font-medium text-gray-700">Filtrar por estado:</label>
             <select id="admin-contacts-filter-status" name="admin_contacts_filter_status" value={filterContactStatus} onChange={(e) => setFilterContactStatus(e.target.value)} className="w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900">
               <option value="all">Todos</option>
@@ -169,8 +170,8 @@ export default function AdminContactsSection({
         </div>
       </div>
 
-      <div data-tour="contacts-table" className={`ds-surface overflow-hidden ${getTourClass('contacts-table')}`}>
-        <div className="md:hidden p-4 space-y-[18px]">
+      <div data-tour="contacts-table" className={`admin-records ds-surface overflow-hidden ${getTourClass('contacts-table')}`}>
+        <div className="admin-records-mobile md:hidden p-4 space-y-[18px]">
           {paginatedContacts.length > 0 && (
             <p className="text-xs text-gray-500">Desliza cada contacto hacia la izquierda para acciones rápidas.</p>
           )}
@@ -313,7 +314,9 @@ export default function AdminContactsSection({
           </table>
         </div>
 
-        <Pagination currentPage={currentContactPage} totalItems={filteredContacts.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentContactPage} />
+        <div className="admin-pagination">
+          <Pagination currentPage={currentContactPage} totalItems={filteredContacts.length} itemsPerPage={itemsPerPage} onPageChange={setCurrentContactPage} />
+        </div>
       </div>
     </>
   )

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/contexts/ToastContext'
+import AdminBrand from '@/components/admin/AdminBrand'
 import { getPasswordStrength } from '@/lib/passwordReset'
 
 export default function ResetPasswordPage() {
@@ -82,10 +83,11 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-primary-500 to-[#003875] px-4">
-      <div className="max-w-md w-full">
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <div className="text-center mb-8">
+    <main className="admin-auth">
+      <div className="admin-auth-frame">
+        <AdminBrand />
+        <div className="admin-auth-card">
+          <div className="admin-auth-intro">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Crear nueva contraseña</h1>
             <p className="text-gray-600">
               Define una nueva contraseña para volver a ingresar al panel administrativo.
@@ -93,7 +95,7 @@ export default function ResetPasswordPage() {
           </div>
 
           {!token ? (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-6">
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
               El enlace de recuperación es inválido o no contiene token.
             </div>
           ) : (
@@ -155,13 +157,13 @@ export default function ResetPasswordPage() {
               </div>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
                   {error}
                 </div>
               )}
 
               {message && (
-                <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+                <div role="status" className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
                   {message}
                 </div>
               )}
@@ -176,13 +178,11 @@ export default function ResetPasswordPage() {
             </form>
           )}
 
-          <div className="mt-6 text-center">
-            <Link href="/admin/signin" className="text-sm text-gray-600 hover:text-primary-500 transition-colors">
-              ← Volver a iniciar sesión
-            </Link>
-          </div>
         </div>
+        <Link href="/admin/signin" className="admin-auth-return admin-link">
+          ← Volver a iniciar sesión
+        </Link>
       </div>
-    </div>
+    </main>
   )
 }

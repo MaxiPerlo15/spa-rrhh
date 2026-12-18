@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useAdminAuth } from './auth-mode-provider'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { signOut } from 'next-auth/react'
 import { useToast } from '@/contexts/ToastContext'
 import ConfirmDialog from '@/components/ConfirmDialog'
@@ -2062,8 +2063,8 @@ const handleTestSentry = () => {
   if (!session) return null
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminHeader 
+    <div>
+      <AdminHeader
         activeTab={activeTab}
         userEmail={session.user?.email ?? undefined}
         onSignOut={handleSignOut}
@@ -2086,7 +2087,18 @@ const handleTestSentry = () => {
       {isGuidedMode && (
         <div className="pointer-events-none fixed inset-0 z-[71] bg-gray-900/35 backdrop-blur-[2px]" />
       )}
-      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-28 sm:pb-32 md:pt-6 md:py-8 ${isGuidedMode ? 'pointer-events-none' : ''}`}>
+      <AdminTabs
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        className={`${getTourClass('tabs')} ${isGuidedMode ? 'pointer-events-none' : ''}`}
+        stats={{
+          activeVacancies: stats.activeVacancies,
+          pendingApplications: applications.filter(a => a.status === 'PENDING').length,
+          totalCandidates: candidates.length,
+          pendingContacts: stats.pendingContacts
+        }}
+      />
+      <main className={`admin-wrap admin-workspace ${isGuidedMode ? 'pointer-events-none' : ''}`}>
         <DashboardStats
           totalVacancies={stats.totalVacancies}
           activeVacancies={stats.activeVacancies}
@@ -2133,18 +2145,6 @@ const handleTestSentry = () => {
             </div>
           </div>
         )}
-
-        <AdminTabs
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          className={getTourClass('tabs')}
-          stats={{
-            activeVacancies: stats.activeVacancies,
-            pendingApplications: applications.filter(a => a.status === 'PENDING').length,
-            totalCandidates: candidates.length,
-            pendingContacts: stats.pendingContacts
-          }}
-        />
 
         {/* Vacancies Tab */}
         {activeTab === 'vacancies' && (
@@ -2279,6 +2279,9 @@ const handleTestSentry = () => {
             onReloadAuditTimeline={() => void loadAuditTimeline()}
           />
         )}
+        <footer className="admin-workspace-footer">
+          <Link href="/" className="admin-link">Volver al portal</Link>
+        </footer>
       </main>
 
       {/* Contact Detail Modal */}
@@ -2293,7 +2296,7 @@ const handleTestSentry = () => {
         >
           <div
             data-tour="contact-detail-modal"
-            className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl ${getTourClass('contact-detail-modal')}`}
+            className={`admin-dialog w-full max-w-2xl ${getTourClass('contact-detail-modal')}`}
             onClickCapture={blockGuidedDialogInteractions}
             onChangeCapture={blockGuidedDialogInteractions}
           >
@@ -2308,7 +2311,7 @@ const handleTestSentry = () => {
                 </div>
                 <button
                   onClick={() => setShowContactDetail(false)}
-                  className="rounded-md px-2 text-2xl text-gray-400 transition-colors hover:text-gray-600"
+                  className="admin-dialog-close rounded-md px-2 text-2xl transition-colors"
                   aria-label="Cerrar detalle de contacto"
                 >
                   ×
@@ -2416,7 +2419,7 @@ const handleTestSentry = () => {
         >
           <div
             data-tour="application-detail-modal"
-            className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl ${getTourClass('application-detail-modal')}`}
+            className={`admin-dialog w-full max-w-2xl ${getTourClass('application-detail-modal')}`}
             onClickCapture={blockGuidedDialogInteractions}
             onChangeCapture={blockGuidedDialogInteractions}
           >
@@ -2433,7 +2436,7 @@ const handleTestSentry = () => {
                 </div>
                 <button
                   onClick={() => setShowApplicationDetail(false)}
-                  className="rounded-md px-2 text-2xl text-gray-400 transition-colors hover:text-gray-600"
+                  className="admin-dialog-close rounded-md px-2 text-2xl transition-colors"
                   aria-label="Cerrar detalle de postulación"
                 >
                   ×
@@ -2560,7 +2563,7 @@ const handleTestSentry = () => {
             }
           }}
         >
-          <div className="w-full max-w-2xl rounded-2xl border border-gray-200 bg-white shadow-2xl">
+          <div className="admin-dialog w-full max-w-2xl">
             <form onSubmit={handleSubmitCandidate} className="p-4 sm:p-6">
               <div className="mb-6 flex items-start justify-between">
                 <div>
@@ -2574,7 +2577,7 @@ const handleTestSentry = () => {
                 <button
                   type="button"
                   onClick={handleCloseCreateCandidateModal}
-                  className="rounded-md px-2 text-2xl text-gray-400 transition-colors hover:text-gray-600"
+                  className="admin-dialog-close rounded-md px-2 text-2xl transition-colors"
                   aria-label="Cerrar formulario de candidato"
                 >
                   ×
@@ -2694,7 +2697,7 @@ const handleTestSentry = () => {
         >
           <div
             data-tour="vacancy-modal"
-            className={`w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-2xl ${getTourClass('vacancy-modal')}`}
+            className={`admin-dialog w-full max-w-3xl ${getTourClass('vacancy-modal')}`}
             onClickCapture={blockGuidedDialogInteractions}
             onChangeCapture={blockGuidedDialogInteractions}
           >
@@ -2715,7 +2718,7 @@ const handleTestSentry = () => {
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="rounded-md px-2 text-2xl text-gray-400 transition-colors hover:text-gray-600"
+                  className="admin-dialog-close rounded-md px-2 text-2xl transition-colors"
                   aria-label="Cerrar formulario de vacante"
                 >
                   ×

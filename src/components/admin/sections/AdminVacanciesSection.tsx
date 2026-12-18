@@ -95,19 +95,19 @@ export default function AdminVacanciesSection({
   ]
 
   return (
-    <div className="ds-surface overflow-hidden">
-      <div className="px-4 sm:px-6 py-4 border-b border-gray-200 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
-        <h2 className="font-display text-lg font-semibold text-gray-900">Gestión de Vacantes</h2>
+    <>
+      <div className="admin-section-header">
+        <h2 className="admin-section-title">Gestión de Vacantes</h2>
         <button
           data-tour="create-vacancy"
           onClick={onOpenCreateModal}
-          className={`w-full sm:w-auto px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors ${getTourClass('create-vacancy')}`}
+          className={`admin-primary-action ${getTourClass('create-vacancy')}`}
         >
           + Nueva Vacante
         </button>
       </div>
-      <div className="px-4 sm:px-6 py-4 border-b border-gray-100">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
+      <div className="ds-surface mb-4 px-4 sm:px-6 py-4">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,1fr))] gap-3">
           <input
             id="admin-vacancies-search"
             name="admin_vacancies_search"
@@ -182,7 +182,7 @@ export default function AdminVacanciesSection({
         </div>
       </div>
 
-      <div className="md:hidden p-4 space-y-[18px]">
+      <div className="admin-records-mobile md:hidden space-y-[18px]">
         {paginatedVacancies.length > 0 && (
           <p className="text-xs text-gray-500">Desliza cada vacante hacia la izquierda para ver acciones rápidas.</p>
         )}
@@ -272,7 +272,7 @@ export default function AdminVacanciesSection({
         )}
       </div>
 
-      <div className="hidden md:block overflow-x-auto">
+      <div className="ds-surface hidden md:block overflow-x-auto">
         <table className="w-full min-w-[760px]">
           <thead className="bg-gray-50">
             <tr>
@@ -371,12 +371,14 @@ export default function AdminVacanciesSection({
         </table>
       </div>
 
-      <Pagination
-        currentPage={currentVacancyPage}
-        totalItems={filteredVacancies.length}
-        itemsPerPage={itemsPerPage}
-        onPageChange={setCurrentVacancyPage}
-      />
-    </div>
+      <div className="admin-pagination">
+        <Pagination
+          currentPage={currentVacancyPage}
+          totalItems={filteredVacancies.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentVacancyPage}
+        />
+      </div>
+    </>
   )
 }

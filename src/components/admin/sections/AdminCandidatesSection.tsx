@@ -32,17 +32,17 @@ export default function AdminCandidatesSection({
   isExportingCsv
 }: AdminCandidatesSectionProps) {
   return (
-    <div className="ds-surface overflow-hidden">
+    <div className="admin-records ds-surface overflow-hidden">
       <div className="border-b border-gray-200 px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="admin-section-header">
             <div>
-              <h2 className="font-display text-lg font-semibold text-gray-900">Candidatos registrados</h2>
+              <h2 className="admin-section-title">Candidatos registrados</h2>
               <p className="text-sm text-gray-600">
                 Vista consolidada a partir de postulaciones, CVs y vacantes asociadas.
               </p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
                 Total: <span className="font-semibold">{candidates.length}</span>
               </div>
@@ -50,14 +50,14 @@ export default function AdminCandidatesSection({
                 type="button"
                 onClick={onExportCsv}
                 disabled={isExportingCsv || filteredCandidates.length === 0}
-                className="rounded-xl border border-emerald-300 bg-gradient-to-r from-emerald-50 to-emerald-100 px-4 py-2.5 text-sm font-semibold text-emerald-800 shadow-sm transition-all duration-200 hover:from-emerald-100 hover:to-emerald-200 hover:shadow disabled:cursor-not-allowed disabled:opacity-50"
+                className="admin-outline-action"
               >
                 {isExportingCsv ? 'Exportando...' : 'Exportar CSV'}
               </button>
               <button
                 type="button"
                 onClick={onOpenCreateCandidate}
-                className="rounded-xl bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-600"
+                className="admin-primary-action"
               >
                 + Registrar candidato
               </button>
@@ -77,14 +77,14 @@ export default function AdminCandidatesSection({
         </div>
       </div>
 
-      <div className="md:hidden space-y-4 p-4">
+      <div className="admin-records-mobile md:hidden space-y-4 p-4">
         {filteredCandidates.length === 0 ? (
           <div className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
             No hay candidatos registrados
           </div>
         ) : (
           paginatedCandidates.map((candidate) => (
-            <div key={candidate.id} className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div key={candidate.id} className="admin-record-card border bg-white p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">{candidate.candidateName}</h3>
@@ -187,12 +187,14 @@ export default function AdminCandidatesSection({
         </table>
       </div>
 
-      <Pagination
-        currentPage={currentCandidatePage}
-        totalItems={filteredCandidates.length}
-        itemsPerPage={itemsPerPage}
-        onPageChange={setCurrentCandidatePage}
-      />
+      <div className="admin-pagination">
+        <Pagination
+          currentPage={currentCandidatePage}
+          totalItems={filteredCandidates.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentCandidatePage}
+        />
+      </div>
     </div>
   )
 }
