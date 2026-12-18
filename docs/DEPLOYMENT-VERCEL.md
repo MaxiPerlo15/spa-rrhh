@@ -16,6 +16,7 @@ Definir un flujo de despliegue estable para `preview` y `production`, con domini
 2. Production Branch: `main`.
 3. Habilitar Preview Deployments para PRs.
 4. Definir variables de entorno separadas por entorno (Preview/Production).
+5. Usar Node.js 24 y `npm run build`. El manifiesto fija `24.x` para que Vercel no seleccione un major más nuevo automáticamente. Mientras el proyecto use Prisma, el build ejecuta `prisma generate` antes de Next.js. Generar el cliente requiere que `DATABASE_URL` esté definido para cargar la configuración, pero no aplica migraciones ni carga datos.
 
 ## Dominio y DNS
 
