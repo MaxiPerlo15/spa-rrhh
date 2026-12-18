@@ -10,6 +10,7 @@ import { getEmailValidationMessage, validateInternationalPhone } from '@/lib/for
 import {
   getResumeUploadErrorMessage
 } from '@/lib/uploadPolicy'
+import styles from './PublicForm.module.css'
 
 type PostularFormProps =
   | {
@@ -314,47 +315,42 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
 
   return (
     <div
-      className={`modal-shell fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 ${isClosing ? 'is-closing' : ''}`}
+      className={`modal-shell ${styles.overlay} ${isClosing ? 'is-closing' : ''}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           closeWithAnimation()
         }
       }}
     >
-      <div className={`modal-panel bg-white rounded-2xl p-5 sm:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto ${isClosing ? 'is-closing' : ''}`}>
-        {/* Header */}
-        <div className="flex justify-between items-start mb-6">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900">{resolvedHeading}</h2>
-            <p className="text-gray-600 mt-1 whitespace-pre-line">{resolvedSubtitle}</p>
-            {resolvedMode === 'vacancy' && vacancyId && (
-              <div className="mt-4 rounded-xl border border-primary-100 bg-primary-50 px-4 py-3 text-sm text-primary-900">
-                <p className="font-semibold">Vacante seleccionada</p>
-                <p className="mt-1">{effectiveVacancyTitle}</p>
-              </div>
-            )}
-          </div>
-          <button
-            onClick={closeWithAnimation}
-            className="btn-motion text-gray-400 hover:text-gray-600"
-            aria-label="Cerrar"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className={`modal-panel ${styles.skin} ${styles.modal} ${isClosing ? 'is-closing' : ''}`}>
+        <header className={styles.modalTitle}>
+          <h2>{resolvedHeading}</h2>
+          <button type="button" onClick={closeWithAnimation} className={styles.close} aria-label="Cerrar">
+            <svg aria-hidden="true" className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+        </header>
+        <div className={styles.intro}>
+          <p className={styles.subtitle}>{resolvedSubtitle}</p>
+          {resolvedMode === 'vacancy' && vacancyId && (
+            <div className={`${styles.callout} text-sm`}>
+              <p className="font-semibold">Vacante seleccionada</p>
+              <p className="mt-1">{effectiveVacancyTitle}</p>
+            </div>
+          )}
         </div>
 
         {isReviewingSubmission ? (
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5">
-              <h3 className="text-lg font-semibold text-primary-950">Revisá tu candidatura antes de enviarla</h3>
-              <p className="mt-1 text-sm text-primary-900">
+          <div className={`${styles.inside} space-y-6`}>
+            <div className={styles.callout}>
+              <h3 className={styles.reviewHeading}>Revisá tu candidatura antes de enviarla</h3>
+              <p className="mt-1 text-sm">
                 Confirmá que los datos sean correctos. Cuando continúes, la candidatura quedará registrada sin asociarse a una vacante específica.
               </p>
             </div>
 
-            <div className="grid gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+            <div className={styles.review}>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Nombre</p>
                 <p className="mt-1 text-sm text-gray-900">{formData.candidateName}</p>
@@ -379,11 +375,11 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
               )}
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 pt-2">
+            <div className={styles.actions}>
               <button
                 type="button"
                 onClick={() => setIsReviewingSubmission(false)}
-                className="btn-motion w-full sm:flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                className={`${styles.button} ${styles.secondary}`}
               >
                 Volver a editar
               </button>
@@ -393,14 +389,14 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
                   void submitApplication()
                 }}
                 disabled={isSubmitting}
-                className="btn-motion w-full sm:flex-1 px-6 py-3 bg-primary-500 text-white rounded-lg hover:bg-primary-600 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                className={styles.button}
               >
                 {isSubmitting ? 'Enviando...' : 'Confirmar candidatura'}
               </button>
             </div>
           </div>
         ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className={`${styles.inside} ${styles.form}`}>
           {/* Nombre */}
           <div>
             <label htmlFor="candidateName" className="block text-sm font-medium text-gray-700 mb-2">
@@ -424,55 +420,57 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
             )}
           </div>
 
-          {/* Email */}
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-              Email *
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              autoComplete="email"
-              value={formData.email}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              required
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 transition-colors ${
-                fieldErrors.email ? 'border-red-400' : 'border-gray-300'
-              }`}
-            />
-            {touched.email && fieldErrors.email && (
-              <p className="field-feedback-enter mt-2 text-sm text-red-600">{fieldErrors.email}</p>
-            )}
+          <div className={styles.two}>
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                Email *
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                required
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 transition-colors ${
+                  fieldErrors.email ? 'border-red-400' : 'border-gray-300'
+                }`}
+              />
+              {touched.email && fieldErrors.email && (
+                <p className="field-feedback-enter mt-2 text-sm text-red-600">{fieldErrors.email}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                Teléfono *
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                inputMode="tel"
+                autoComplete="tel"
+                value={formData.phone}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                required
+                placeholder="+54 9 11 1234-5678"
+                className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 transition-colors ${
+                  fieldErrors.phone ? 'border-red-400' : 'border-gray-300'
+                }`}
+              />
+              {touched.phone && fieldErrors.phone && (
+                <p className="field-feedback-enter mt-2 text-sm text-red-600">{fieldErrors.phone}</p>
+              )}
+            </div>
           </div>
 
-          {/* Teléfono */}
-          <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-              Teléfono *
-            </label>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              inputMode="tel"
-              autoComplete="tel"
-              value={formData.phone}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              required
-              placeholder="+54 9 11 1234-5678"
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 transition-colors ${
-                fieldErrors.phone ? 'border-red-400' : 'border-gray-300'
-              }`}
-            />
-            {touched.phone && fieldErrors.phone && (
-              <p className="field-feedback-enter mt-2 text-sm text-red-600">{fieldErrors.phone}</p>
-            )}
+          <div className={styles.verification}>
+            <TurnstileWidget action="application_form" onTokenChange={setCaptchaToken} />
           </div>
-
-          <TurnstileWidget action="application_form" onTokenChange={setCaptchaToken} />
 
           {/* Upload CV */}
           <div>
@@ -486,7 +484,7 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
                 disabled={isSubmitting || (captchaEnabled && !captchaToken)}
                 appearance={{
                   container: 'w-full',
-                  button: 'w-full rounded-lg bg-primary-500 px-4 py-3 text-sm font-semibold text-white hover:bg-primary-600 disabled:bg-gray-300 disabled:text-gray-600',
+                  button: styles.upload,
                   allowedContent: 'mt-2 text-xs text-gray-500'
                 }}
                 content={{
@@ -512,7 +510,7 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
                 }}
               />
             ) : (
-              <div className="flex items-center justify-between p-4 bg-green-50 border border-green-200 rounded-lg">
+              <div className={styles.attachment}>
                 <div className="flex items-center gap-3">
                   <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -525,7 +523,7 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
                 <button
                   type="button"
                   onClick={() => setResumeInfo(null)}
-                  className="btn-motion text-red-600 hover:text-red-800 text-sm font-medium"
+                  className={styles.changeAttachment}
                 >
                   Cambiar
                 </button>
@@ -561,7 +559,7 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
 
           {/* Botones */}
           <div className="space-y-2">
-            <label htmlFor="application-accepted-privacy" className="flex items-start gap-3 text-sm text-gray-700">
+            <label htmlFor="application-accepted-privacy" className={styles.consent}>
               <input
                 id="application-accepted-privacy"
                 name="acceptedPrivacy"
@@ -575,7 +573,7 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
                 Acepto la{' '}
                 <a
                   href="/privacy"
-                  className="font-medium text-primary-600 underline underline-offset-2 hover:text-primary-700"
+                  className={styles.privacyLink}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -589,11 +587,11 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
             )}
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 pt-4">
+          <div className={styles.actions}>
             <button
               type="button"
               onClick={closeWithAnimation}
-              className="btn-motion w-full sm:flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+              className={`${styles.button} ${styles.secondary}`}
             >
               Cancelar
             </button>
@@ -602,7 +600,7 @@ export default function PostularForm({ vacancyId, vacancyTitle, mode, onClose }:
               disabled={
                 isSubmitting || !resumeInfo || !formData.acceptedPrivacy || (captchaEnabled && !captchaToken)
               }
-              className="btn-motion w-full sm:flex-1 px-6 py-3 bg-primary-500 text-white rounded-lg hover:bg-primary-600 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              className={styles.button}
             >
               {isSubmitting ? 'Enviando...' : 'Enviar CV'}
             </button>

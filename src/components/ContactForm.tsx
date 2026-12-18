@@ -6,6 +6,7 @@ import { isApiRequestError } from '@/lib/api/errors'
 import * as Sentry from '@sentry/nextjs'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { getEmailValidationMessage, validateInternationalPhone } from '@/lib/formValidationPolicy'
+import styles from './PublicForm.module.css'
 
 
 export default function ContactForm() {
@@ -173,7 +174,7 @@ export default function ContactForm() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className={`${styles.skin} ${styles.contact}`}>
       {/* Mensaje de éxito */}
       {submitted && (
         <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg animate-fade-in">
@@ -193,14 +194,14 @@ export default function ContactForm() {
 
       {isReviewingSubmission ? (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-primary-100 bg-primary-50 p-5">
-            <h3 className="text-lg font-semibold text-primary-950">Revisá tu consulta antes de enviarla</h3>
-            <p className="mt-1 text-sm text-primary-900">
+          <div className={styles.callout}>
+            <h3 className={styles.reviewHeading}>Revisá tu consulta antes de enviarla</h3>
+            <p className="mt-1 text-sm">
               Confirmá que los datos sean correctos. Cuando continúes, la consulta quedará registrada como contacto para su gestión posterior.
             </p>
           </div>
 
-          <div className="grid gap-4 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+          <div className={styles.review}>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Nombre</p>
               <p className="mt-1 text-sm text-gray-900">{formData.name}</p>
@@ -225,11 +226,11 @@ export default function ContactForm() {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:gap-4">
+          <div className={styles.actions}>
             <button
               type="button"
               onClick={() => setIsReviewingSubmission(false)}
-              className="btn-motion w-full rounded-lg border border-gray-300 px-6 py-3 font-medium text-gray-700 hover:bg-gray-50 sm:flex-1"
+              className={`${styles.button} ${styles.secondary}`}
             >
               Volver a editar
             </button>
@@ -239,7 +240,7 @@ export default function ContactForm() {
                 setIsReviewingSubmission(false)
                 showInfo('Se canceló el envío de la consulta.')
               }}
-              className="btn-motion w-full rounded-lg border border-amber-300 bg-amber-50 px-6 py-3 font-medium text-amber-900 hover:bg-amber-100 sm:flex-1"
+              className={`${styles.button} ${styles.warning}`}
             >
               Cancelar envío
             </button>
@@ -249,16 +250,16 @@ export default function ContactForm() {
                 void submitContact()
               }}
               disabled={loading}
-              className="btn-motion w-full rounded-lg bg-primary-500 px-6 py-3 font-medium text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
+              className={styles.button}
             >
               {loading ? 'Enviando...' : 'Confirmar consulta'}
             </button>
           </div>
         </div>
       ) : (
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className={styles.form}>
         {/* Nombre y Email */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className={styles.two}>
           <div>
             <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
               Nombre Completo *
@@ -307,7 +308,7 @@ export default function ContactForm() {
         </div>
 
         {/* Teléfono y Asunto */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className={styles.two}>
           <div>
             <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-2">
               Teléfono
@@ -368,7 +369,7 @@ export default function ContactForm() {
             value={formData.message}
             onChange={handleInputChange}
             onBlur={handleBlur}
-            rows={6}
+            rows={3}
             className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none ${
               fieldErrors.message ? 'border-red-400' : 'border-gray-300'
             } text-gray-900 placeholder:text-gray-500`}
@@ -380,9 +381,11 @@ export default function ContactForm() {
         </div>
 
         {/* Botón submit */}
-        <TurnstileWidget action="contact_form" onTokenChange={setCaptchaToken} />
+        <div className={styles.verification}>
+          <TurnstileWidget action="contact_form" onTokenChange={setCaptchaToken} />
+        </div>
         <div className="space-y-2">
-          <label htmlFor="contact-accepted-privacy" className="flex items-start gap-3 text-sm text-gray-700">
+          <label htmlFor="contact-accepted-privacy" className={styles.consent}>
             <input
               id="contact-accepted-privacy"
               name="acceptedPrivacy"
@@ -406,7 +409,7 @@ export default function ContactForm() {
               Acepto la{' '}
               <a
                 href="/privacy"
-                className="font-medium text-primary-600 underline underline-offset-2 hover:text-primary-700"
+                className={styles.privacyLink}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -423,7 +426,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={loading || !formData.acceptedPrivacy || (captchaEnabled && !captchaToken)}
-          className="btn-motion w-full md:w-auto px-10 py-4 bg-primary-500 text-white font-semibold rounded-lg hover:bg-primary-600 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          className={styles.button}
         >
           {loading ? 'Enviando...' : 'Enviar Consulta'}
         </button>

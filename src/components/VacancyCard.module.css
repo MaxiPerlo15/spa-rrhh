@@ -1,0 +1,61 @@
+.card {
+  /* Keep the legacy card hooks while sizing the shared card by its available width. */
+  container: vacancy / inline-size;
+  display: flex;
+  min-width: 0;
+  color: #102747;
+  background: white;
+  border: 1px solid #dce4ef;
+  border-radius: 17px;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+  transition: box-shadow .25s, border-color .25s;
+  will-change: auto;
+}
+
+.card:hover {
+  border-color: #c1d2e9;
+  box-shadow: 0 10px 32px #1027470d;
+  transform: none;
+  translate: none;
+}
+
+.layout { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: clamp(18px, 2vw, 29px); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+.icon { display: grid; flex: none; place-items: center; width: 49px; height: 49px; border-radius: 13px; background: #eaf2ff; color: #095bc4; }
+.age, .newBadge { color: #50637b; font-size: .83rem; font-weight: 700; }
+.newBadge { padding: 5px 11px; border-radius: 7px; background: #e3f7ef; color: #166744; }
+.title { font-size: clamp(1.2rem, 1.65vw, 1.46rem); font-weight: 800; line-height: 1.18; letter-spacing: -.035em; }
+.card:hover .title { color: #102747; }
+.location, .tags, .tags span { display: flex; align-items: center; gap: 6px; }
+.location { margin-top: 10px; color: #50637b; font-size: .95rem; }
+.tags { flex-wrap: wrap; gap: 8px 16px; margin: 14px 0; color: #50637b; font-size: .87rem; font-weight: 700; }
+.tags svg, .location svg { color: #657d98; }
+.layout svg { flex-shrink: 0; }
+.description, .details p { color: #50637b; font-size: .96rem; line-height: 1.6; white-space: pre-line; }
+.details { display: grid; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #dce4ef; }
+.details h4 { margin-bottom: 4px; font-weight: 800; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-top: auto; padding-top: 16px; }
+.detailsButton, .apply { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: .88rem; font-weight: 800; line-height: 1.35; }
+.detailsButton { gap: 5px; color: #095bc4; text-align: left; }
+.detailsButton:hover { text-decoration: underline; text-underline-offset: 4px; }
+.detailsButton[aria-expanded='true'] svg { transform: rotate(180deg); }
+.apply { margin-left: auto; padding: 8px 15px; border-radius: 8px; background: #095bc4; color: white; transition: background .18s; }
+.card:hover .apply { scale: none; }
+.apply:hover { background: #064995; }
+.apply::before { content: none; }
+.detailsButton:focus-visible, .apply:focus-visible { outline: 3px solid #5589df; outline-offset: 3px; }
+
+@container vacancy (min-width: 43rem) {
+  .layout { display: grid; grid-template-columns: 49px minmax(0, 1fr) 145px; gap: 18px; position: relative; }
+  .top { align-items: start; margin: 0; }
+  .age, .newBadge { position: absolute; right: clamp(18px, 2vw, 29px); top: clamp(18px, 2vw, 29px); }
+  .actions { align-self: center; flex-direction: column; margin: 0; padding-top: 36px; }
+  .apply { width: 100%; }
+  .detailsButton { text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .apply { transition: none; }
+  .details { animation: none; }
+}
