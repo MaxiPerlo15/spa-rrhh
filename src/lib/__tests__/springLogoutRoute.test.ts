@@ -27,6 +27,7 @@ describe('Spring logout route cookie contract', () => {
       'SPRING-XSRF=; Path=/; Max-Age=0'
     ]
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
       status: 204,
       headers: { get: () => null, getSetCookie: () => upstreamCookies }
     }))
@@ -44,6 +45,7 @@ describe('Spring logout route cookie contract', () => {
   it('adds Secure to the Next-origin expiry in production', async () => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
       status: 204,
       headers: { get: () => null, getSetCookie: () => ['spring-cookie=value; Path=/'] }
     }))
@@ -59,6 +61,7 @@ describe('Spring logout route cookie contract', () => {
 
   it('does not add local expiry when Spring logout is not successful', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
       status: 401,
       headers: { get: () => null, getSetCookie: () => ['SESSIONID=; Path=/; Max-Age=0; HttpOnly'] }
     }))

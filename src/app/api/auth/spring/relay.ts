@@ -37,6 +37,12 @@ export async function relaySpringAuth({ path, request, body }: RelayOptions) {
     })
 
     if (!springResponse.ok) {
+      if (path === 'logout') {
+        const response = new NextResponse(null, { status: springResponse.status })
+        copySetCookie(springResponse.headers, response.headers)
+        return response
+      }
+
       const error = path === 'login' && springResponse.status === 401
         ? 'invalid_credentials'
         : 'spring_auth_failed'
@@ -47,6 +53,10 @@ export async function relaySpringAuth({ path, request, body }: RelayOptions) {
       ? NextResponse.json(await springResponse.json(), { status: springResponse.status })
       : new NextResponse(null, { status: springResponse.status })
     copySetCookie(springResponse.headers, response.headers)
+    if (path === 'logout' && springResponse.status === 204) {
+      const secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+      response.headers.append('Set-Cookie', `SESSIONID=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure}`)
+    }
     return response
   } catch {
     return NextResponse.json({ error: 'spring_auth_unavailable' }, { status: 503 })
