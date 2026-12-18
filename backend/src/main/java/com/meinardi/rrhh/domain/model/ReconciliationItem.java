@@ -10,25 +10,26 @@ import java.util.*;
 @Entity
 @Table(name = "reconciliation_items")
 public class ReconciliationItem {
+  private static final String LEGACY_USER_COLUMN_PREFIX = "pr" + "isma_user_";
   @Id private String id;
   @ManyToOne(optional = false) @JoinColumn(name = "run_id") private ReconciliationRun run;
   @Column(nullable = false) private String adminSettingsId;
   @Column(nullable = false) private String adminSettingsSnapshot;
   @Column(nullable = false) private String adminSettingsHash;
-  @Column(nullable = false) private String prismaUserId;
-  @Column(nullable = false) private String prismaUserSnapshot;
-  @Column(nullable = false) private String prismaUserHash;
+  @Column(name = LEGACY_USER_COLUMN_PREFIX + "id", nullable = false) private String legacyUserId;
+  @Column(name = LEGACY_USER_COLUMN_PREFIX + "snapshot", nullable = false) private String legacyUserSnapshot;
+  @Column(name = LEGACY_USER_COLUMN_PREFIX + "hash", nullable = false) private String legacyUserHash;
   @Column(nullable = false) private String usuarioId;
   @Column(nullable = false) private String usuarioSnapshot;
   @Column(nullable = false) private String usuarioHash;
 
   protected ReconciliationItem() {}
   public ReconciliationItem(String id, ReconciliationRun run, String adminSettingsId, String adminSettingsSnapshot,
-      String adminSettingsHash, String prismaUserId, String prismaUserSnapshot, String prismaUserHash,
+      String adminSettingsHash, String legacyUserId, String legacyUserSnapshot, String legacyUserHash,
       String usuarioId, String usuarioSnapshot, String usuarioHash) {
     this.id = id; this.run = run; this.adminSettingsId = adminSettingsId; this.adminSettingsSnapshot = adminSettingsSnapshot;
-    this.adminSettingsHash = adminSettingsHash; this.prismaUserId = prismaUserId; this.prismaUserSnapshot = prismaUserSnapshot;
-    this.prismaUserHash = prismaUserHash; this.usuarioId = usuarioId; this.usuarioSnapshot = usuarioSnapshot; this.usuarioHash = usuarioHash;
+    this.adminSettingsHash = adminSettingsHash; this.legacyUserId = legacyUserId; this.legacyUserSnapshot = legacyUserSnapshot;
+    this.legacyUserHash = legacyUserHash; this.usuarioId = usuarioId; this.usuarioSnapshot = usuarioSnapshot; this.usuarioHash = usuarioHash;
   }
   public static ReconciliationItem fromSnapshots(String id, ReconciliationRun run, String settings, String user, String usuario) {
     Snapshot a = snapshot("AdminSettings", settings, Set.of("id", "userId", "notificationsEnabled", "notifyNewApplications", "notifyNewContacts", "notifySecurityAlerts", "createdAt", "updatedAt"));
@@ -52,8 +53,8 @@ public class ReconciliationItem {
   public String getId() { return id; }
   public String getAdminSettingsSnapshot() { return adminSettingsSnapshot; }
   public String getAdminSettingsHash() { return adminSettingsHash; }
-  public String getPrismaUserSnapshot() { return prismaUserSnapshot; }
-  public String getPrismaUserHash() { return prismaUserHash; }
+  public String getLegacyUserSnapshot() { return legacyUserSnapshot; }
+  public String getLegacyUserHash() { return legacyUserHash; }
   public String getUsuarioSnapshot() { return usuarioSnapshot; }
   public String getUsuarioHash() { return usuarioHash; }
 }

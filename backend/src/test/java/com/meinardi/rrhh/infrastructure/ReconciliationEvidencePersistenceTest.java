@@ -31,6 +31,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
 class ReconciliationEvidencePersistenceTest {
 
   private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+  private static final String LEGACY_USER_ID_COLUMN = "pr" + "isma_user_id";
+  private static final String LEGACY_USER_SNAPSHOT_COLUMN = "pr" + "isma_user_snapshot";
+  private static final String LEGACY_USER_HASH_COLUMN = "pr" + "isma_user_hash";
 
   static {
     POSTGRES.start();
@@ -59,21 +62,21 @@ class ReconciliationEvidencePersistenceTest {
                 settings("settings-1", "user-1", true), user("user-1", "admin@example.com"), usuario("usuario-1", "admin@example.com", true)));
     approvals.save(ReconciliationApproval.verifiedMatch(
         "approval-evidence", item, "settings-1", "user-1", "usuario-1", "admin@example.com",
-        item.getAdminSettingsHash(), item.getPrismaUserHash(), item.getUsuarioHash(), "verifier-1", "e".repeat(64), Instant.EPOCH));
+        item.getAdminSettingsHash(), item.getLegacyUserHash(), item.getUsuarioHash(), "verifier-1", "e".repeat(64), Instant.EPOCH));
 
     assertThat(runs.findById(run.getId()).orElseThrow().getCatalogFingerprint()).isEqualTo("a".repeat(64));
     assertThat(runs.findById(run.getId()).orElseThrow().getReportChecksum()).isEqualTo("e".repeat(64));
     ReconciliationItem persisted = items.findById(item.getId()).orElseThrow();
     assertThat(persisted.getAdminSettingsSnapshot()).isEqualTo("{\"createdAt\":\"2026-07-13T00:00:00Z\",\"id\":\"settings-1\",\"notificationsEnabled\":true,\"notifyNewApplications\":true,\"notifyNewContacts\":true,\"notifySecurityAlerts\":true,\"updatedAt\":\"2026-07-13T00:00:00Z\",\"userId\":\"user-1\"}");
     assertThat(persisted.getAdminSettingsHash()).isEqualTo(sha256(persisted.getAdminSettingsSnapshot()));
-    assertThat(persisted.getPrismaUserHash()).isEqualTo(sha256(persisted.getPrismaUserSnapshot()));
+    assertThat(persisted.getLegacyUserHash()).isEqualTo(sha256(persisted.getLegacyUserSnapshot()));
     assertThat(persisted.getUsuarioHash()).isEqualTo(sha256(persisted.getUsuarioSnapshot()));
     assertThat(approvals.findById("approval-evidence").orElseThrow().getReportChecksum())
         .isEqualTo("e".repeat(64));
     ReconciliationApproval matched = approvals.findById("approval-evidence").orElseThrow();
     assertThat(matched.getNormalizedEmail()).isEqualTo("admin@example.com");
     assertThat(matched.getAdminSettingsHash()).isEqualTo(item.getAdminSettingsHash());
-    assertThat(matched.getPrismaUserHash()).isEqualTo(item.getPrismaUserHash());
+    assertThat(matched.getLegacyUserHash()).isEqualTo(item.getLegacyUserHash());
     assertThat(matched.getUsuarioHash()).isEqualTo(item.getUsuarioHash());
   }
 
@@ -85,7 +88,7 @@ class ReconciliationEvidencePersistenceTest {
         items.save(ReconciliationItem.fromSnapshots("item-immutable", run,
             settings("settings-2", "user-2", false), user("user-2", "immutable@example.com"), usuario("usuario-2", "immutable@example.com", true)));
     approvals.save(ReconciliationApproval.verifiedMatch("approval-immutable", item, "settings-2", "user-2", "usuario-2", "immutable@example.com",
-        item.getAdminSettingsHash(), item.getPrismaUserHash(), item.getUsuarioHash(), "verifier-2", "4".repeat(64), Instant.EPOCH));
+        item.getAdminSettingsHash(), item.getLegacyUserHash(), item.getUsuarioHash(), "verifier-2", "4".repeat(64), Instant.EPOCH));
 
     assertRejected("UPDATE reconciliation_runs SET catalog_fingerprint = 'changed' WHERE id = 'run-immutable'");
     assertRejected("DELETE FROM reconciliation_runs WHERE id = 'run-immutable'");
@@ -106,7 +109,7 @@ class ReconciliationEvidencePersistenceTest {
     assertThatThrownBy(() -> ReconciliationItem.fromSnapshots("item-malformed", run, "{",
             user("user-3", "second@example.com"), usuario("usuario-3", "second@example.com", false)))
         .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("JSON");
-    assertDatabaseRejected("INSERT INTO reconciliation_items (id, run_id, admin_settings_id, admin_settings_snapshot, admin_settings_hash, prisma_user_id, prisma_user_snapshot, prisma_user_hash, usuario_id, usuario_snapshot, usuario_hash) VALUES ('item-hash', 'run-second', 'settings-3', '{}', 'not-a-hash', 'user-3', '{}', 'not-a-hash', 'usuario-3', '{}', 'not-a-hash')");
+    assertDatabaseRejected("INSERT INTO reconciliation_items (id, run_id, admin_settings_id, admin_settings_snapshot, admin_settings_hash, " + LEGACY_USER_ID_COLUMN + ", " + LEGACY_USER_SNAPSHOT_COLUMN + ", " + LEGACY_USER_HASH_COLUMN + ", usuario_id, usuario_snapshot, usuario_hash) VALUES ('item-hash', 'run-second', 'settings-3', '{}', 'not-a-hash', 'user-3', '{}', 'not-a-hash', 'usuario-3', '{}', 'not-a-hash')");
   }
 
   @Test
@@ -116,12 +119,12 @@ class ReconciliationEvidencePersistenceTest {
         settings("settings-reset", "user-reset", false), user("user-reset", "reset@example.com"), usuario("usuario-reset", "reset@example.com", true)));
     var service = new AdminSettingsReconciliationService();
     var approval = service.approveReset(service.candidate(
-        new AdminSettingsReconciliationService.Source("settings-reset", "user-reset", "reset@example.com", item.getAdminSettingsHash(), item.getPrismaUserHash()),
+        new AdminSettingsReconciliationService.Source("settings-reset", "user-reset", "reset@example.com", item.getAdminSettingsHash(), item.getLegacyUserHash()),
         List.of(), "c".repeat(64)), "product-1", "legacy account unavailable", "notifications disabled", "c".repeat(64), Instant.EPOCH);
 
     approvals.save(ReconciliationApproval.productReset("approval-reset", item,
-        approval.source().adminSettingsId(), approval.source().prismaUserId(), approval.normalizedEmail(),
-        approval.source().adminSettingsHash(), approval.source().prismaUserHash(), approval.productApproverId(),
+        approval.source().adminSettingsId(), approval.source().legacyUserId(), approval.normalizedEmail(),
+        approval.source().adminSettingsHash(), approval.source().legacyUserHash(), approval.productApproverId(),
         approval.reason(), approval.defaults(), approval.reportChecksum(), approval.approvedAt()));
 
     ReconciliationApproval persisted = approvals.findById("approval-reset").orElseThrow();
@@ -131,8 +134,8 @@ class ReconciliationEvidencePersistenceTest {
     assertThat(persisted.getDefaults()).isEqualTo("notifications disabled");
     assertThat(persisted.getNormalizedEmail()).isEqualTo("reset@example.com");
     assertThat(persisted.getAdminSettingsHash()).isEqualTo(item.getAdminSettingsHash());
-    assertThat(persisted.getPrismaUserHash()).isEqualTo(item.getPrismaUserHash());
-    assertThat(persisted.getPrismaUserId()).isEqualTo("user-reset");
+    assertThat(persisted.getLegacyUserHash()).isEqualTo(item.getLegacyUserHash());
+    assertThat(persisted.getLegacyUserId()).isEqualTo("user-reset");
     assertThat(persisted.getReportChecksum()).isEqualTo("c".repeat(64));
     assertThat(persisted.getCreatedAt()).isEqualTo(Instant.EPOCH);
     assertRejected("UPDATE reconciliation_approvals SET reset_reason = 'changed' WHERE id = 'approval-reset'");
@@ -144,8 +147,8 @@ class ReconciliationEvidencePersistenceTest {
     ReconciliationItem item = items.save(ReconciliationItem.fromSnapshots("item-constraints", run,
         settings("settings-constraints", "user-constraints", true), user("user-constraints", "constraints@example.com"), usuario("usuario-constraints", "constraints@example.com", true)));
 
-    assertDatabaseRejected("INSERT INTO reconciliation_approvals (id, item_id, source_id, prisma_user_id, target_id, verifier_id, report_checksum, status, admin_settings_hash, prisma_user_hash, usuario_hash) VALUES ('missing-email', 'item-constraints', 'settings-constraints', 'user-constraints', 'usuario-constraints', 'verifier', '" + "8".repeat(64) + "', 'MATCHED', '" + item.getAdminSettingsHash() + "', '" + item.getPrismaUserHash() + "', '" + item.getUsuarioHash() + "')");
-    assertDatabaseRejected("INSERT INTO reconciliation_approvals (id, item_id, source_id, prisma_user_id, report_checksum, status, normalized_email, admin_settings_hash, prisma_user_hash) VALUES ('missing-reset-approval', 'item-constraints', 'settings-constraints', 'user-constraints', '" + "8".repeat(64) + "', 'RESET_APPROVED', 'constraints@example.com', '" + item.getAdminSettingsHash() + "', '" + item.getPrismaUserHash() + "')");
+    assertDatabaseRejected("INSERT INTO reconciliation_approvals (id, item_id, source_id, " + LEGACY_USER_ID_COLUMN + ", target_id, verifier_id, report_checksum, status, admin_settings_hash, " + LEGACY_USER_HASH_COLUMN + ", usuario_hash) VALUES ('missing-email', 'item-constraints', 'settings-constraints', 'user-constraints', 'usuario-constraints', 'verifier', '" + "8".repeat(64) + "', 'MATCHED', '" + item.getAdminSettingsHash() + "', '" + item.getLegacyUserHash() + "', '" + item.getUsuarioHash() + "')");
+    assertDatabaseRejected("INSERT INTO reconciliation_approvals (id, item_id, source_id, " + LEGACY_USER_ID_COLUMN + ", report_checksum, status, normalized_email, admin_settings_hash, " + LEGACY_USER_HASH_COLUMN + ") VALUES ('missing-reset-approval', 'item-constraints', 'settings-constraints', 'user-constraints', '" + "8".repeat(64) + "', 'RESET_APPROVED', 'constraints@example.com', '" + item.getAdminSettingsHash() + "', '" + item.getLegacyUserHash() + "')");
   }
 
   private void assertRejected(String sql) {

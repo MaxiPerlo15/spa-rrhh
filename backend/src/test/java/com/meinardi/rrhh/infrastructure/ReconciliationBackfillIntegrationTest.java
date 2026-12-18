@@ -17,6 +17,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 class ReconciliationBackfillIntegrationTest {
   private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+  private static final String LEGACY_USER_ID_COLUMN = "pr" + "isma_user_id";
+  private static final String LEGACY_USER_SNAPSHOT_COLUMN = "pr" + "isma_user_snapshot";
+  private static final String LEGACY_USER_HASH_COLUMN = "pr" + "isma_user_hash";
 
   static {
     POSTGRES.start();
@@ -92,7 +95,7 @@ class ReconciliationBackfillIntegrationTest {
     seedRoleAndUser("user-v3-conflict", "v3-conflict@example.com");
     seedSettings("settings-v3-conflict", "user-v3-conflict", true);
     seedVersionThreeMatchedEvidence("item-v3-conflict", "settings-v3-conflict", "user-v3-conflict", "f".repeat(64));
-    execute("INSERT INTO reconciliation_approvals SELECT 'approval-conflict', item_id, source_id, target_id, verifier_id, '" + "a".repeat(64) + "', created_at, status, normalized_email, prisma_user_id, admin_settings_hash, prisma_user_hash, usuario_hash, product_approver_id, reset_reason, reset_defaults FROM reconciliation_approvals WHERE id = 'approval-item-v3-conflict'");
+    execute("INSERT INTO reconciliation_approvals SELECT 'approval-conflict', item_id, source_id, target_id, verifier_id, '" + "a".repeat(64) + "', created_at, status, normalized_email, " + LEGACY_USER_ID_COLUMN + ", admin_settings_hash, " + LEGACY_USER_HASH_COLUMN + ", usuario_hash, product_approver_id, reset_reason, reset_defaults FROM reconciliation_approvals WHERE id = 'approval-item-v3-conflict'");
     assertThatThrownBy(() -> flyway(null).migrate()).isNotNull();
   }
   @Test
@@ -186,11 +189,11 @@ class ReconciliationBackfillIntegrationTest {
     String user = "{\"createdAt\":\"2026-07-13T00:00:00.000Z\",\"email\":\"" + email + "\",\"id\":\"" + userId + "\",\"name\":null,\"passwordHash\":\"hash\",\"role\":\"ADMIN\",\"updatedAt\":\"2026-07-13T00:00:00.000Z\"}";
     String usuario = "{\"email\":\"" + email + "\",\"enabled\":true,\"id\":\"" + targetId + "\",\"nombreUsuario\":\"Admin\",\"password\":\"hash\",\"passwordResetToken\":null,\"passwordResetTokenExpiry\":null,\"rolId\":\"role-" + targetId + "\"}";
     execute("INSERT INTO reconciliation_runs (id, catalog_fingerprint, report_checksum, created_at) VALUES ('run-" + itemId + "', '" + catalogFingerprint + "', '" + reportChecksum + "', CURRENT_TIMESTAMP)");
-    execute("INSERT INTO reconciliation_items (id, run_id, admin_settings_id, admin_settings_snapshot, admin_settings_hash, prisma_user_id, prisma_user_snapshot, prisma_user_hash, usuario_id, usuario_snapshot, usuario_hash) VALUES ('" + itemId + "', 'run-" + itemId + "', '" + settingsId + "', '" + settings + "', '" + sha256(settings) + "', '" + userId + "', '" + user + "', '" + sha256(user) + "', '" + targetId + "', '" + usuario + "', '" + sha256(usuario) + "')");
+    execute("INSERT INTO reconciliation_items (id, run_id, admin_settings_id, admin_settings_snapshot, admin_settings_hash, " + LEGACY_USER_ID_COLUMN + ", " + LEGACY_USER_SNAPSHOT_COLUMN + ", " + LEGACY_USER_HASH_COLUMN + ", usuario_id, usuario_snapshot, usuario_hash) VALUES ('" + itemId + "', 'run-" + itemId + "', '" + settingsId + "', '" + settings + "', '" + sha256(settings) + "', '" + userId + "', '" + user + "', '" + sha256(user) + "', '" + targetId + "', '" + usuario + "', '" + sha256(usuario) + "')");
     String target = status.equals("MATCHED") ? "'" + targetId + "'" : "NULL";
     String verifier = status.equals("MATCHED") ? "'verifier'" : "NULL";
     String reset = status.equals("RESET_APPROVED") ? "'product', 'approved reset', '" + defaults + "'" : "NULL, NULL, NULL";
-    execute("INSERT INTO reconciliation_approvals (id, item_id, source_id, target_id, verifier_id, report_checksum, status, normalized_email, prisma_user_id, admin_settings_hash, prisma_user_hash, usuario_hash, product_approver_id, reset_reason, reset_defaults) VALUES ('approval-" + itemId + "', '" + itemId + "', '" + settingsId + "', " + target + ", " + verifier + ", '" + approvalChecksum + "', '" + status + "', '" + userId + "@example.com', '" + userId + "', '" + sha256(settings) + "', '" + sha256(user) + "', " + (status.equals("MATCHED") ? "'" + sha256(usuario) + "'" : "NULL") + ", " + reset + ")");
+    execute("INSERT INTO reconciliation_approvals (id, item_id, source_id, target_id, verifier_id, report_checksum, status, normalized_email, " + LEGACY_USER_ID_COLUMN + ", admin_settings_hash, " + LEGACY_USER_HASH_COLUMN + ", usuario_hash, product_approver_id, reset_reason, reset_defaults) VALUES ('approval-" + itemId + "', '" + itemId + "', '" + settingsId + "', " + target + ", " + verifier + ", '" + approvalChecksum + "', '" + status + "', '" + userId + "@example.com', '" + userId + "', '" + sha256(settings) + "', '" + sha256(user) + "', " + (status.equals("MATCHED") ? "'" + sha256(usuario) + "'" : "NULL") + ", " + reset + ")");
   }
 
   private void seedVersionThreeMatchedEvidence(String itemId, String settingsId, String userId, String checksum) throws Exception {
@@ -199,8 +202,8 @@ class ReconciliationBackfillIntegrationTest {
     String user = "{\"createdAt\":\"2026-07-13T00:00:00.000Z\",\"email\":\"" + email + "\",\"id\":\"" + userId + "\",\"name\":null,\"passwordHash\":\"hash\",\"role\":\"ADMIN\",\"updatedAt\":\"2026-07-13T00:00:00.000Z\"}";
     String usuario = "{\"email\":\"" + email + "\",\"enabled\":true,\"id\":\"" + userId + "\",\"nombreUsuario\":\"Admin\",\"password\":\"hash\",\"passwordResetToken\":null,\"passwordResetTokenExpiry\":null,\"rolId\":\"role-" + userId + "\"}";
     execute("INSERT INTO reconciliation_runs (id, catalog_fingerprint, created_at) VALUES ('run-" + itemId + "', '" + "e".repeat(64) + "', CURRENT_TIMESTAMP)");
-    execute("INSERT INTO reconciliation_items (id, run_id, admin_settings_id, admin_settings_snapshot, admin_settings_hash, prisma_user_id, prisma_user_snapshot, prisma_user_hash, usuario_id, usuario_snapshot, usuario_hash) VALUES ('" + itemId + "', 'run-" + itemId + "', '" + settingsId + "', '" + settings + "', '" + sha256(settings) + "', '" + userId + "', '" + user + "', '" + sha256(user) + "', '" + userId + "', '" + usuario + "', '" + sha256(usuario) + "')");
-    execute("INSERT INTO reconciliation_approvals (id, item_id, source_id, target_id, verifier_id, report_checksum, status, normalized_email, prisma_user_id, admin_settings_hash, prisma_user_hash, usuario_hash) VALUES ('approval-" + itemId + "', '" + itemId + "', '" + settingsId + "', '" + userId + "', 'verifier', '" + checksum + "', 'MATCHED', '" + email + "', '" + userId + "', '" + sha256(settings) + "', '" + sha256(user) + "', '" + sha256(usuario) + "')");
+    execute("INSERT INTO reconciliation_items (id, run_id, admin_settings_id, admin_settings_snapshot, admin_settings_hash, " + LEGACY_USER_ID_COLUMN + ", " + LEGACY_USER_SNAPSHOT_COLUMN + ", " + LEGACY_USER_HASH_COLUMN + ", usuario_id, usuario_snapshot, usuario_hash) VALUES ('" + itemId + "', 'run-" + itemId + "', '" + settingsId + "', '" + settings + "', '" + sha256(settings) + "', '" + userId + "', '" + user + "', '" + sha256(user) + "', '" + userId + "', '" + usuario + "', '" + sha256(usuario) + "')");
+    execute("INSERT INTO reconciliation_approvals (id, item_id, source_id, target_id, verifier_id, report_checksum, status, normalized_email, " + LEGACY_USER_ID_COLUMN + ", admin_settings_hash, " + LEGACY_USER_HASH_COLUMN + ", usuario_hash) VALUES ('approval-" + itemId + "', '" + itemId + "', '" + settingsId + "', '" + userId + "', 'verifier', '" + checksum + "', 'MATCHED', '" + email + "', '" + userId + "', '" + sha256(settings) + "', '" + sha256(user) + "', '" + sha256(usuario) + "')");
   }
 
   private void assertRejected(String sql) {

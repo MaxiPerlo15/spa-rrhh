@@ -43,8 +43,8 @@ public class AdminSettingsReconciliationService {
   }
 
   private void requireEvidence(Source source, String checksum) {
-    if (source == null || blank(source.adminSettingsId()) || blank(source.prismaUserId())
-        || !hash(source.adminSettingsHash()) || !hash(source.prismaUserHash())) {
+    if (source == null || blank(source.adminSettingsId()) || blank(source.legacyUserId())
+        || !hash(source.adminSettingsHash()) || !hash(source.legacyUserHash())) {
       throw new IllegalArgumentException("source evidence must include IDs, email, and hashes");
     }
     requireChecksum(checksum, checksum);
@@ -70,7 +70,7 @@ public class AdminSettingsReconciliationService {
     }
   }
 
-  public record Source(String adminSettingsId, String prismaUserId, String email, String adminSettingsHash, String prismaUserHash) {}
+  public record Source(String adminSettingsId, String legacyUserId, String email, String adminSettingsHash, String legacyUserHash) {}
   public record Target(String usuarioId, String email, String usuarioHash) {}
   public record Candidate(Status status, Source source, Target target, String normalizedEmail, String reportChecksum) {}
   public record Approval(Status status, Source source, Target target, String normalizedEmail, String verifierId,

@@ -75,7 +75,7 @@ class AdminSettingsReconciliationServiceTest {
     assertThat(reset.reason()).isEqualTo("legacy account unavailable");
     assertThat(reset.defaults()).isEqualTo("notifications disabled");
     assertThat(reset.source().adminSettingsHash()).isEqualTo("a".repeat(64));
-    assertThat(reset.source().prismaUserHash()).isEqualTo("b".repeat(64));
+    assertThat(reset.source().legacyUserHash()).isEqualTo("b".repeat(64));
     assertThat(reset.reportChecksum()).isEqualTo(checksum());
   }
 
