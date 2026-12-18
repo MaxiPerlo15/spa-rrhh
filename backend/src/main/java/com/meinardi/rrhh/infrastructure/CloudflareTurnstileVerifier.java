@@ -10,20 +10,15 @@ import org.springframework.web.client.RestClient;
 public class CloudflareTurnstileVerifier implements PublicRequestCaptchaVerifier {
   private final RestClient client;
   private final String secret;
-  private final String activeProfile;
 
-  public CloudflareTurnstileVerifier(
-      @Value("${rrhh.public-policy.turnstile-secret:}") String secret,
-      @Value("${spring.profiles.active:}") String activeProfile) {
+  public CloudflareTurnstileVerifier(@Value("${rrhh.public-policy.turnstile-secret:}") String secret) {
     this.client = RestClient.builder().baseUrl("https://challenges.cloudflare.com").build();
     this.secret = secret == null ? "" : secret.trim();
-    this.activeProfile = activeProfile == null ? "" : activeProfile;
   }
 
   @Override
   public boolean verify(String token, String clientIp, String action) {
-    if (secret.isBlank()) return !isProduction();
-    if (token == null || token.isBlank()) return false;
+    if (secret.isBlank() || token == null || token.isBlank()) return false;
 
     try {
       TurnstileResponse response =
@@ -43,12 +38,6 @@ public class CloudflareTurnstileVerifier implements PublicRequestCaptchaVerifier
     } catch (RuntimeException ignored) {
       return false;
     }
-  }
-
-  private boolean isProduction() {
-    return java.util.Arrays.stream(activeProfile.split(","))
-        .map(String::trim)
-        .anyMatch("production"::equalsIgnoreCase);
   }
 
   private String encode(String value) {

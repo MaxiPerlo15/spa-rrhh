@@ -12,7 +12,8 @@ public record PublicRequestPolicyDecision(
   }
 
   public static PublicRequestPolicyDecision rejectRateLimit(int retryAfterSeconds) {
-    return new PublicRequestPolicyDecision(false, 429, "Demasiadas solicitudes", retryAfterSeconds);
+    return new PublicRequestPolicyDecision(false, 429,
+        "Demasiadas solicitudes. Intenta nuevamente en " + retryAfterSeconds + "s.", retryAfterSeconds);
   }
 
   public static PublicRequestPolicyDecision rejectInvalidAction() {

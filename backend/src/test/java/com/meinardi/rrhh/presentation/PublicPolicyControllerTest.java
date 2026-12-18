@@ -61,7 +61,7 @@ class PublicPolicyControllerTest {
                 .content("{\"action\":\"application_form\",\"captchaToken\":\"captcha-ok\"}"))
         .andExpect(status().isTooManyRequests())
         .andExpect(header().string("Retry-After", "60"))
-        .andExpect(jsonPath("$.error").value("Demasiadas solicitudes"));
+        .andExpect(jsonPath("$.error").value("Demasiadas solicitudes. Intenta nuevamente en 60s."));
   }
 
   @Test
