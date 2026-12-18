@@ -29,17 +29,7 @@ export const ourFileRouter = {
         const { clientIp } = await guardPublicRequest({
           headers: req.headers,
           captchaToken: input.captchaToken,
-          captchaAction: 'application_form',
-          rateLimitKey: 'resume-upload',
-          maxRequests: 8,
-          rateLimitLog: {
-            kind: 'security',
-            message: 'upload.resume.rate_limited'
-          },
-          captchaLog: {
-            kind: 'security',
-            message: 'upload.resume.captcha_rejected'
-          }
+          action: 'resume_upload'
         })
         return { clientIp }
       } catch (error) {

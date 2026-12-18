@@ -121,7 +121,15 @@ public class SecurityConfig {
               auth.requestMatchers(HttpMethod.POST, "/api/v1/vacancies")
                   .hasAuthority("admin:access");
 
-              // Public contact submit — no auth required (rate limit + captcha enforced by Next BFF)
+              auth.requestMatchers(HttpMethod.POST, "/api/v1/public/policy")
+                  .access(
+                      (authentication, context) ->
+                          new AuthorizationDecision(
+                              hasValidInternalApiToken(
+                                  context.getRequest().getHeader(INTERNAL_API_TOKEN_HEADER),
+                                  internalApiToken)));
+
+              // Public contact submit — no session required; policy is checked by Spring's policy endpoint.
               auth.requestMatchers(HttpMethod.POST, "/api/v1/contacts")
                   .permitAll();
 
@@ -151,7 +159,7 @@ public class SecurityConfig {
                auth.requestMatchers(HttpMethod.PATCH, "/api/v1/candidates/{id}")
                    .hasAuthority("admin:access");
 
-              // Public application intake — no auth required (rate limit + captcha enforced by Next BFF)
+              // Public application intake — no session required; Next forwards Spring's policy decision.
               auth.requestMatchers(HttpMethod.POST, "/api/v1/applications")
                   .permitAll();
 

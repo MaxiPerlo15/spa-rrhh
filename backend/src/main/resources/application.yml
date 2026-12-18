@@ -31,3 +31,5 @@ rrhh:
     # Required from the environment; do not commit a default token.
     internal-api-token: ${RRHH_SECURITY_INTERNAL_API_TOKEN}
     allow-unauthenticated-mutations: false
+  public-policy:
+    turnstile-secret: ${TURNSTILE_SECRET_KEY:}

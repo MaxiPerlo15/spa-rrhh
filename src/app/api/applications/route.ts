@@ -8,8 +8,8 @@ import {
 } from '@/lib/apiValidation'
 import { toApplicationAdminDto } from '@/lib/dto/application'
 import { guardPublicRequest, isPublicRequestGuardError } from '@/lib/publicRequestGuard'
+import { authorizeDashboardRead, getAllowedBffRequestHeaders, relaySpringCookies } from '@/lib/server/adminBffBoundary'
 import { getBackendUrl, getSpringBackendHeaders } from '@/lib/server/springBackend'
-import { authorizeDashboardRead, relaySpringCookies } from '@/lib/server/adminBffBoundary'
 
 type SpringApplicationListResponse = {
   id: string
@@ -145,24 +145,16 @@ export async function POST(request: NextRequest) {
       await guardPublicRequest({
         headers: request.headers,
         captchaToken,
-        captchaAction: 'application_form',
-        rateLimitKey: 'applications',
-        maxRequests: 8,
-        rateLimitLog: {
-          kind: 'warn',
-          message: 'Rate limit bloqueó una postulación'
-        },
-        captchaLog: {
-          kind: 'warn',
-          message: 'Captcha inválido al crear postulación'
-        }
+        action: 'application_form'
       })
     } catch (error) {
       if (!isPublicRequestGuardError(error)) throw error
-      return NextResponse.json(
+      const response = NextResponse.json(
         { error: error.message },
         { status: error.status }
       )
+      if (error.retryAfterSeconds) response.headers.set('Retry-After', String(error.retryAfterSeconds))
+      return response
     }
 
     const backendUrl = getBackendUrl()
@@ -179,7 +171,9 @@ export async function POST(request: NextRequest) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...getSpringBackendHeaders()
+          ...getSpringBackendHeaders(),
+          ...getAllowedBffRequestHeaders(request),
+          ...(request.headers.get('cookie') ? { Cookie: request.headers.get('cookie')! } : {})
         },
         body: JSON.stringify({
           vacancyId: vacancyId ?? null,

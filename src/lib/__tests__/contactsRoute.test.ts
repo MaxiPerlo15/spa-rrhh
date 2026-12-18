@@ -5,22 +5,10 @@ const { authMock, getSpringSessionMock } = vi.hoisted(() => ({
   authMock: vi.fn(),
   getSpringSessionMock: vi.fn()
 }))
-const rateLimitMock = vi.fn()
-const verifyTurnstileTokenMock = vi.fn()
-
 vi.mock('@/lib/auth', () => ({
   auth: authMock
 }))
 vi.mock('@/lib/springSession', () => ({ getSpringSession: getSpringSessionMock }))
-
-vi.mock('@/lib/rateLimit', () => ({
-  getClientIp: vi.fn(() => '127.0.0.1'),
-  rateLimit: rateLimitMock
-}))
-
-vi.mock('@/lib/botProtection', () => ({
-  verifyTurnstileToken: verifyTurnstileTokenMock
-}))
 
 vi.mock('@/lib/server/springBackend', () => ({
   getBackendUrl: vi.fn(() => 'http://localhost:8080'),
@@ -45,11 +33,10 @@ describe('/api/contacts POST', () => {
     vi.resetModules()
     vi.clearAllMocks()
 
-    rateLimitMock.mockResolvedValue({ allowed: true, remaining: 4, retryAfterSeconds: 0 })
-    verifyTurnstileTokenMock.mockResolvedValue({ success: true })
   })
 
   it('devuelve 409 cuando Spring retorna DUPLICATE_SUBMISSION', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response(null, { status: 204 }))
     fetchSpy.mockResolvedValueOnce(
       new Response(JSON.stringify({ error: 'Duplicado', code: 'DUPLICATE_SUBMISSION' }), {
         status: 409
@@ -75,6 +62,7 @@ describe('/api/contacts POST', () => {
   })
 
   it('crea el contacto proxyando a Spring cuando no hay duplicado', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response(null, { status: 204 }))
     fetchSpy.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -127,6 +115,62 @@ describe('/api/contacts POST', () => {
     const response = await POST(request)
 
     expect(response.status).toBe(503)
+  })
+
+  it('forwards captcha and request context to Spring policy before submitting', async () => {
+    fetchSpy
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'contact-policy', status: 'PENDING' }), { status: 201 }))
+
+    const { POST } = await import('@/app/api/contacts/route')
+    const request = new NextRequest('http://localhost:3000/api/contacts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '203.0.113.10, 10.0.0.1',
+        'User-Agent': 'policy-test-agent'
+      }
+    })
+
+    const response = await POST(request)
+
+    expect(response.status).toBe(201)
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      1,
+      'http://localhost:8080/api/v1/public/policy',
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          'X-Forwarded-For': '203.0.113.10',
+          'User-Agent': 'policy-test-agent'
+        }),
+        body: JSON.stringify({ action: 'contact_form', captchaToken: 'captcha-ok' })
+      })
+    )
+  })
+
+  it('preserves Spring rate-limit rejection status and retry response', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response(
+      JSON.stringify({ error: 'Demasiadas solicitudes. Intenta nuevamente en 60s.' }),
+      { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '60' } }
+    ))
+
+    const { POST } = await import('@/app/api/contacts/route')
+    const request = new NextRequest('http://localhost:3000/api/contacts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' }
+    })
+
+    const response = await POST(request)
+
+    expect(response.status).toBe(429)
+    expect(response.headers.get('Retry-After')).toBe('60')
+    await expect(response.json()).resolves.toEqual({
+      error: 'Demasiadas solicitudes. Intenta nuevamente en 60s.'
+    })
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
   })
 })
 

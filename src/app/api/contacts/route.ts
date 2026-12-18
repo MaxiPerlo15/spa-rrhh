@@ -8,7 +8,7 @@ import {
 import { toContactAdminDto } from '@/lib/dto/contact'
 import { guardPublicRequest, isPublicRequestGuardError } from '@/lib/publicRequestGuard'
 import { getBackendUrl, getSpringBackendHeaders } from '@/lib/server/springBackend'
-import { authorizeDashboardRead, relaySpringCookies } from '@/lib/server/adminBffBoundary'
+import { authorizeDashboardRead, getAllowedBffRequestHeaders, relaySpringCookies } from '@/lib/server/adminBffBoundary'
 
 // GET /api/contacts - Listar contactos (admin)
 export async function GET(request: NextRequest) {
@@ -117,24 +117,16 @@ export async function POST(request: NextRequest) {
       await guardPublicRequest({
         headers: request.headers,
         captchaToken,
-        captchaAction: 'contact_form',
-        rateLimitKey: 'contacts',
-        maxRequests: 5,
-        rateLimitLog: {
-          kind: 'warn',
-          message: 'Rate limit bloqueó un contacto'
-        },
-        captchaLog: {
-          kind: 'warn',
-          message: 'Captcha inválido al crear contacto'
-        }
+        action: 'contact_form'
       })
     } catch (error) {
       if (!isPublicRequestGuardError(error)) throw error
-      return NextResponse.json(
+      const response = NextResponse.json(
         { error: error.message },
         { status: error.status }
       )
+      if (error.retryAfterSeconds) response.headers.set('Retry-After', String(error.retryAfterSeconds))
+      return response
     }
 
     const backendUrl = getBackendUrl()
@@ -151,7 +143,9 @@ export async function POST(request: NextRequest) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...getSpringBackendHeaders()
+          ...getSpringBackendHeaders(),
+          ...getAllowedBffRequestHeaders(request),
+          ...(request.headers.get('cookie') ? { Cookie: request.headers.get('cookie')! } : {})
         },
         body: JSON.stringify({ name, email, phone, subject, message })
       })
